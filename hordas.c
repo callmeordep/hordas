@@ -36,10 +36,10 @@ int main(void)
     const int screenHeight = 720;
     Vector2 mouse;
     float direcao, timer, time_tilldamage, largura_healthbar, altura_healthbar, danototal, sobreposicao;
-    int i, j, sort, letras;
+    int i, j, sort, letras, onda, faltam_nascer, vivos;
     bool endgame, start, nameinput;
     Color cor_damage = BLACK;
-    timer = time_tilldamage = letras = 0;
+    timer = time_tilldamage = letras = onda = vivos = faltam_nascer = 0;
     endgame = nameinput = start = false;
     largura_healthbar = 30;
     altura_healthbar = 6;
@@ -98,7 +98,7 @@ int main(void)
                 fseek(arquivo, 0, SEEK_SET);
                 p[2].best_score = 0;
                 p[2].nome[0] = '\0';
-                while (fscanf(arquivo, "%15s | %d\n", p[1].nome, &p[1].best_score) == 2)
+                while (fscanf(arquivo, "user: %15s | score: %d | onda: %d\n", p[1].nome, &p[1].best_score, &i) == 3)
                 {
                     if (p[1].best_score > p[2].best_score)
                     {
@@ -109,9 +109,10 @@ int main(void)
                 if (start)
                     p[0].score = 0;
                 if (p[0].score > 0)
-                    fprintf(arquivo, "%s | %d\n", p[0].nome, p[0].score);
+                    fprintf(arquivo, "user: %s | score: %d | onda: %d\n", p[0].nome, p[0].score, onda);
                 // -------------
                 // JOGADOR
+                onda = faltam_nascer = vivos = 0;
                 p[0].score = 0;
                 ch[0].obj.raio = 10;
                 ch[0].obj.posX = screenWidth / 2;
@@ -132,6 +133,11 @@ int main(void)
             }
             if (!endgame)
             {
+                if (!faltam_nascer && !vivos)
+                {
+                    onda++;
+                    faltam_nascer = 5 + onda * 3;
+                }
                 // ---- VARIAVEIS MAIN CHARACTER ----
                 ch[0].obj.cor = BLUE;
                 ch[0].dx = ch[0].dy = 0;
@@ -184,64 +190,69 @@ int main(void)
                 //-----------------------------------------
                 // ---- VARIAVEIS INIMIGOS ----
                 timer += GetFrameTime();
-                if (timer >= 1.0f)
+                if (faltam_nascer > 0)
                 {
-                    for (i = 1; i < MAX_CHARS; i++)
+                    if (timer >= 1.0f)
                     {
-                        if (!ch[i].obj.active)
+                        for (i = 1; i < MAX_CHARS; i++)
                         {
-                            ch[i].obj.raio = 10;
-                            // LOGICA PRA ESCOLHER O LADO QUE SER O SPAWN
-                            sort = GetRandomValue(0, 3);
-                            switch (sort)
+                            if (!ch[i].obj.active)
                             {
-                            case 0:
-                                ch[i].obj.posX = 0;
-                                ch[i].obj.posY = GetRandomValue(0, screenHeight);
-                                break;
-                            case 1:
-                                ch[i].obj.posX = screenWidth;
-                                ch[i].obj.posY = GetRandomValue(0, screenHeight);
-                                break;
-                            case 2:
-                                ch[i].obj.posY = 0;
-                                ch[i].obj.posX = GetRandomValue(0, screenWidth);
-                                break;
-                            case 3:
-                                ch[i].obj.posY = screenHeight;
-                                ch[i].obj.posX = GetRandomValue(0, screenWidth);
+                                vivos++;
+                                faltam_nascer--;
+                                ch[i].obj.raio = 10;
+                                // LOGICA PRA ESCOLHER O LADO QUE SER O SPAWN
+                                sort = GetRandomValue(0, 3);
+                                switch (sort)
+                                {
+                                case 0:
+                                    ch[i].obj.posX = 0;
+                                    ch[i].obj.posY = GetRandomValue(0, screenHeight);
+                                    break;
+                                case 1:
+                                    ch[i].obj.posX = screenWidth;
+                                    ch[i].obj.posY = GetRandomValue(0, screenHeight);
+                                    break;
+                                case 2:
+                                    ch[i].obj.posY = 0;
+                                    ch[i].obj.posX = GetRandomValue(0, screenWidth);
+                                    break;
+                                case 3:
+                                    ch[i].obj.posY = screenHeight;
+                                    ch[i].obj.posX = GetRandomValue(0, screenWidth);
+                                    break;
+                                }
+                                sort = GetRandomValue(0, 5);
+                                switch (sort)
+                                {
+                                case 0:
+                                    ch[i].origcolor = YELLOW;
+                                    break;
+                                case 1:
+                                    ch[i].origcolor = PURPLE;
+                                    break;
+                                case 2:
+                                    ch[i].origcolor = BROWN;
+                                    break;
+                                case 3:
+                                    ch[i].origcolor = PINK;
+                                    break;
+                                case 4:
+                                    ch[i].origcolor = GOLD;
+                                    break;
+                                case 5:
+                                    ch[i].origcolor = BEIGE;
+                                    break;
+                                }
+                                ch[i].damage = 2;
+                                ch[i].vida_max = ch[i].vida = 6;
+                                ch[i].obj.speed = 2;
+                                ch[i].obj.active = true;
                                 break;
                             }
-                            sort = GetRandomValue(0, 5);
-                            switch (sort)
-                            {
-                            case 0:
-                                ch[i].origcolor = YELLOW;
-                                break;
-                            case 1:
-                                ch[i].origcolor = PURPLE;
-                                break;
-                            case 2:
-                                ch[i].origcolor = BROWN;
-                                break;
-                            case 3:
-                                ch[i].origcolor = PINK;
-                                break;
-                            case 4:
-                                ch[i].origcolor = GOLD;
-                                break;
-                            case 5:
-                                ch[i].origcolor = BEIGE;
-                                break;
-                            }
-                            ch[i].damage = 2;
-                            ch[i].vida_max = ch[i].vida = 6;
-                            ch[i].obj.speed = 2;
-                            ch[i].obj.active = true;
-                            break;
                         }
+                        timer = 0;
                     }
-                    timer = 0;
                 }
                 danototal = 0;
                 for (i = 1; i < MAX_CHARS; i++)
@@ -284,6 +295,7 @@ int main(void)
                                 {
                                     ch[i].obj.active = false;
                                     p[0].score++;
+                                    vivos--;
                                     if (p[0].score > p[2].best_score)
                                     {
                                         p[2].best_score = p[0].score;
@@ -381,6 +393,7 @@ int main(void)
                 DrawText(TextFormat("SCORE: %d", p[0].score), 10, 10, 20, GREEN);
                 DrawText(TextFormat("BEST SCORE: %d - %s", p[2].best_score, p[2].nome), 10, 35, 20, GREEN);
                 DrawText(TextFormat("PLAYER: %s", p[0].nome), 10, 60, 20, GREEN);
+                DrawText(TextFormat("ONDA: %d | VIVOS: %d | FALTAM NASCER: %d", onda, vivos, faltam_nascer), 10, 85, 20, GREEN);
                 EndDrawing();
             }
             else
@@ -396,7 +409,7 @@ int main(void)
     // =========================================== //
     CloseWindow();
     if (p[0].score > 0 && nameinput)
-        fprintf(arquivo, "%s | %d\n", p[0].nome, p[0].score);
+        fprintf(arquivo, "user: %s | score: %d | onda: %d\n", p[0].nome, p[0].score, onda);
     fclose(arquivo);
     return 0;
 }

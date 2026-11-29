@@ -1,7 +1,1 @@
-PEDRO | 56
-PEDRO | 9
-LUCAS | 56
-LUCAS | 65
-ORDEP | 56
-PEDROOCA | 56
-PEDROOCA | 7
+user: PEDROCA | score: 50 | onda: 5
