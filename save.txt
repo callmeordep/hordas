@@ -1,1 +1,3 @@
 user: PEDROCA | score: 50 | onda: 5
+user: DAS | score: 8 | onda: 1
+user: ACX | score: 33 | onda: 4

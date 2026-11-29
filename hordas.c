@@ -35,11 +35,11 @@ int main(void)
     const int screenWidth = 1280;
     const int screenHeight = 720;
     Vector2 mouse;
-    float direcao, timer, time_tilldamage, largura_healthbar, altura_healthbar, danototal, sobreposicao;
+    float direcao, timer, time_tilldamage, timetillwave, largura_healthbar, altura_healthbar, danototal, sobreposicao;
     int i, j, sort, letras, onda, faltam_nascer, vivos;
     bool endgame, start, nameinput;
     Color cor_damage = BLACK;
-    timer = time_tilldamage = letras = onda = vivos = faltam_nascer = 0;
+    timer = time_tilldamage = letras = onda = vivos = faltam_nascer = timetillwave = 0;
     endgame = nameinput = start = false;
     largura_healthbar = 30;
     altura_healthbar = 6;
@@ -112,7 +112,7 @@ int main(void)
                     fprintf(arquivo, "user: %s | score: %d | onda: %d\n", p[0].nome, p[0].score, onda);
                 // -------------
                 // JOGADOR
-                onda = faltam_nascer = vivos = 0;
+                onda = faltam_nascer = vivos = timetillwave = 0;
                 p[0].score = 0;
                 ch[0].obj.raio = 10;
                 ch[0].obj.posX = screenWidth / 2;
@@ -135,8 +135,13 @@ int main(void)
             {
                 if (!faltam_nascer && !vivos)
                 {
-                    onda++;
-                    faltam_nascer = 5 + onda * 3;
+                    timetillwave += GetFrameTime();
+                    if (timetillwave >= 3.0f)
+                    {
+                        onda++;
+                        faltam_nascer = 5 + onda * 3;
+                        timetillwave = 0;
+                    }
                 }
                 // ---- VARIAVEIS MAIN CHARACTER ----
                 ch[0].obj.cor = BLUE;
@@ -393,7 +398,7 @@ int main(void)
                 DrawText(TextFormat("SCORE: %d", p[0].score), 10, 10, 20, GREEN);
                 DrawText(TextFormat("BEST SCORE: %d - %s", p[2].best_score, p[2].nome), 10, 35, 20, GREEN);
                 DrawText(TextFormat("PLAYER: %s", p[0].nome), 10, 60, 20, GREEN);
-                DrawText(TextFormat("ONDA: %d | VIVOS: %d | FALTAM NASCER: %d", onda, vivos, faltam_nascer), 10, 85, 20, GREEN);
+                DrawText(TextFormat("ONDA: %d | VIVOS: %d | FALTAM NASCER: %d | PROX ONDA EM: %.0f", onda, vivos, faltam_nascer, timetillwave), 10, 85, 20, GREEN);
                 EndDrawing();
             }
             else
