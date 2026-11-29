@@ -5,7 +5,7 @@
 struct Character
 {
     int raio_char;
-    Color cor_char;
+    Color cor_char, origcolor_char;
     float speed_char, posX_char, posY_char, dx_char, dy_char, proxX_char, proxY_char, distX_char, distY_char;
     bool char_active;
 };
@@ -18,33 +18,30 @@ struct Bullet
 };
 int main(void)
 {
-    // variaveis globais
+    // GLOBAIS
     const int screenWidth = 1280;
     const int screenHeight = 720;
     Vector2 mouse;
-    float direcao;
-    int i, j;
+    float direcao, timer;
+    int i, j, sort;
     bool pode_mover;
+    Color cor_damage = BLACK;
+    timer = 0;
     // structs declaration
     struct Character ch[MAX_CHARS];
     struct Bullet bullet[MAX_BULLETS];
     // --------------
-    // variaveis do main character
+    // JOGADOR
     ch[0].raio_char = 10;
     ch[0].posX_char = screenWidth / 2;
     ch[0].posY_char = screenHeight / 2;
     ch[0].speed_char = 5;
     ch[0].cor_char = BLUE;
     ch[0].char_active = true;
-    // variaveis do inimigo
-    ch[1].raio_char = 10;
-    ch[1].posX_char = screenWidth / 2;
-    ch[1].posY_char = ch[0].raio_char;
-    ch[1].speed_char = 2;
-    ch[1].char_active = true;
-
-    for (i = 2; i < MAX_CHARS; i++)
+    // DESATIVANDO INIMIGOS
+    for (i = 1; i < MAX_CHARS; i++)
         ch[i].char_active = false;
+    // DESATIVANDO AS BALAS
     for (i = 0; i < MAX_BULLETS; i++)
         bullet[i].bullet_active = false;
 
@@ -76,11 +73,11 @@ int main(void)
         pode_mover = true;
         for (i = 1; pode_mover && i < MAX_CHARS; i++)
         {
-            if(ch[i].char_active)
-            if (sqrt(
-                    pow((ch[0].proxX_char - ch[i].posX_char), 2) +
-                    pow((ch[0].proxY_char - ch[i].posY_char), 2)) < ch[0].raio_char + ch[i].raio_char)
-                pode_mover = false;
+            if (ch[i].char_active)
+                if (sqrt(
+                        pow((ch[0].proxX_char - ch[i].posX_char), 2) +
+                        pow((ch[0].proxY_char - ch[i].posY_char), 2)) < ch[0].raio_char + ch[i].raio_char)
+                    pode_mover = false;
         }
         if (pode_mover)
         {
@@ -100,18 +97,76 @@ int main(void)
         }
         //-----------------------------------------
         // ---- VARIAVEIS INIMIGOS ----
+        timer += GetFrameTime();
+        if (timer >= 5.0f)
+        {
+            for (i = 1; i < MAX_CHARS; i++)
+            {
+                if (!ch[i].char_active)
+                {
+                    ch[i].raio_char = 10;
+                    // LOGICA PRA ESCOLHER O LADO QUE SER O SPAWN
+                    sort = GetRandomValue(0, 3);
+                    switch (sort)
+                    {
+                    case 0:
+                        ch[i].posX_char = 0;
+                        ch[i].posY_char = GetRandomValue(0, screenHeight);
+                        break;
+                    case 1:
+                        ch[i].posX_char = screenWidth;
+                        ch[i].posY_char = GetRandomValue(0, screenHeight);
+                        break;
+                    case 2:
+                        ch[i].posY_char = 0;
+                        ch[i].posX_char = GetRandomValue(0, screenWidth);
+                        break;
+                    case 3:
+                        ch[i].posY_char = screenHeight;
+                        ch[i].posX_char = GetRandomValue(0, screenWidth);
+                        break;
+                    }
+                    sort = GetRandomValue(0, 5);
+                    switch (sort)
+                    {
+                    case 0:
+                        ch[i].origcolor_char = YELLOW;
+                        break;
+                    case 1:
+                        ch[i].origcolor_char = PURPLE;
+                        break;
+                    case 2:
+                        ch[i].origcolor_char = BROWN;
+                        break;
+                    case 3:
+                        ch[i].origcolor_char = PINK;
+                        break;
+                    case 4:
+                        ch[i].origcolor_char = GOLD;
+                        break;
+                    case 5:
+                        ch[i].origcolor_char = BEIGE;
+                        break;
+                    }
+                    ch[i].speed_char = 2;
+                    ch[i].char_active = true;
+                    break;
+                }
+            }
+            // acontece a cada 5 segundos
+            timer = 0;
+        }
         for (i = 1; i < MAX_CHARS; i++)
         {
             if (!ch[i].char_active)
                 continue;
-            ch[i].cor_char = ORANGE;
-            ch[i].char_active = true;
+            ch[i].cor_char = ch[i].origcolor_char;
             ch[i].distX_char = ch[0].posX_char - ch[i].posX_char;
             ch[i].distY_char = ch[0].posY_char - ch[i].posY_char;
             direcao = sqrt(ch[i].distX_char * ch[i].distX_char + ch[i].distY_char * ch[i].distY_char);
             if (direcao < ch[0].raio_char + ch[i].raio_char)
             {
-                ch[i].cor_char = BLACK;
+                ch[i].cor_char = cor_damage;
                 ch[0].cor_char = RED;
             }
             if (direcao > 0)
@@ -126,7 +181,7 @@ int main(void)
             }
             for (j = 0; j < MAX_BULLETS; j++)
             {
-                if (bullet[j].bullet_active && i != 0)
+                if (bullet[j].bullet_active)
                 {
                     direcao = sqrt(
                         pow(bullet[j].posX_bullet - ch[i].posX_char, 2) +
@@ -134,7 +189,7 @@ int main(void)
                     if (direcao <= bullet[j].raio_bullet + ch[i].raio_char)
                     {
                         bullet[j].bullet_active = false;
-                        ch[i].cor_char = RED;
+                        ch[i].cor_char = cor_damage;
                     }
                 }
             }
@@ -143,16 +198,19 @@ int main(void)
         mouse = GetMousePosition();
         if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
         {
-            for (i = 0; bullet[i].bullet_active; i++)
-                ;
-            bullet[i].posX_bullet = ch[0].posX_char;
-            bullet[i].posY_bullet = ch[0].posY_char;
-            bullet[i].bullet_active = true;
-            bullet[i].cor_bullet = BLACK;
-            bullet[i].speed_bullet = 8;
-            bullet[i].raio_bullet = 4;
-            bullet[i].posX_target = mouse.x - ch[0].posX_char;
-            bullet[i].posY_target = mouse.y - ch[0].posY_char;
+            for (i = 0; i < MAX_BULLETS; i++)
+                if (!bullet[i].bullet_active)
+                {
+                    bullet[i].posX_bullet = ch[0].posX_char;
+                    bullet[i].posY_bullet = ch[0].posY_char;
+                    bullet[i].bullet_active = true;
+                    bullet[i].cor_bullet = BLACK;
+                    bullet[i].speed_bullet = 8;
+                    bullet[i].raio_bullet = 4;
+                    bullet[i].posX_target = mouse.x - ch[0].posX_char;
+                    bullet[i].posY_target = mouse.y - ch[0].posY_char;
+                    break;
+                }
         }
         for (i = 0; i < MAX_BULLETS; i++)
         {
