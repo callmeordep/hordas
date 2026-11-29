@@ -14,22 +14,41 @@ O objetivo é desenvolver um jogo inspirado em títulos como Vampire Survivors, 
 
 ## Funcionalidades
 
-- [x] Movimentação do jogador com WASD e setas
+### Jogador
+- [x] Movimentação com WASD e setas
 - [x] Movimento diagonal normalizado
+- [x] Movimento limitado às bordas da janela
+
+### Inimigos
 - [x] Inimigo que persegue o jogador
 - [x] Detecção de colisão entre jogador e inimigo
 - [x] Bloqueio de movimento para impedir sobreposição entre os personagens
-- [ ] Sistema de disparos
-- [ ] Múltiplos inimigos
+- [x] Lógica generalizada para percorrer todos os inimigos ativos
+- [ ] Múltiplos inimigos em jogo *(em andamento)*
+
+### Disparos
+- [x] Disparo com o botão esquerdo do mouse na direção do cursor
+- [x] Várias balas ativas ao mesmo tempo
+- [x] Balas desativadas ao sair da tela
+- [x] Colisão entre balas e inimigos
+
+### Próximas etapas
+- [ ] Sistema de vida
 - [ ] Sistema de ondas
-- [ ] Vida e pontuação
+- [ ] Pontuação
 - [ ] Game Over e reinício
 
 ## Como executar
 
-O projeto utiliza C e raylib.
+É necessário ter um compilador C e a biblioteca raylib instalados e configurados.
 
-Para compilar, é necessário ter um compilador C e a biblioteca raylib instalados e configurados.
+Exemplo de compilação no Windows (w64devkit, que acompanha a raylib):
+
+```
+gcc hordas.c -o hordas.exe -lraylib -lopengl32 -lgdi32 -lwinmm
+```
+
+Dependendo da instalação, pode ser necessário indicar os caminhos da raylib com `-I` (headers) e `-L` (bibliotecas).
 
 ## Status
 
