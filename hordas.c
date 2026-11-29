@@ -1,12 +1,20 @@
 #include <raylib.h>
 #include <math.h>
+#include <stdio.h>
+#include <string.h>
 #define MAX_BULLETS 50
 #define MAX_CHARS 20
+struct Player
+{
+    char nome[16];
+    int score, best_score;
+};
+
 struct Character
 {
     float raio_char, vida, vida_max, damage;
     Color cor_char, origcolor_char;
-    float speed_char, posX_char, posY_char, dx_char, dy_char, proxX_char, proxY_char, distX_char, distY_char;
+    float speed_char, posX_char, posY_char, dx_char, dy_char, distX_char, distY_char;
     bool char_active;
 };
 struct Bullet
@@ -22,33 +30,26 @@ int main(void)
     const int screenWidth = 1280;
     const int screenHeight = 720;
     Vector2 mouse;
-    float direcao, timer, time_tilldamage, largura_healthbar, altura_healthbar, danototal;
-    int i, j, sort, enemies;
-    bool pode_mover, endgame;
+    float direcao, timer, time_tilldamage, largura_healthbar, altura_healthbar, danototal, sobreposicao;
+    int i, j, sort;
+    bool endgame, start;
     Color cor_damage = BLACK;
     timer = time_tilldamage = 0;
     endgame = false;
+    start = true;
     largura_healthbar = 30;
     altura_healthbar = 6;
     // structs declaration
     struct Character ch[MAX_CHARS];
     struct Bullet bullet[MAX_BULLETS];
-    // --------------
-    // JOGADOR
-    ch[0].raio_char = 10;
-    ch[0].posX_char = screenWidth / 2;
-    ch[0].posY_char = screenHeight / 2;
-    ch[0].speed_char = 5;
-    ch[0].cor_char = BLUE;
-    ch[0].char_active = true;
-    ch[0].vida_max = ch[0].vida = 16;
-    ch[0].damage = 3;
-    // DESATIVANDO INIMIGOS
-    for (i = 1; i < MAX_CHARS; i++)
-        ch[i].char_active = false;
-    // DESATIVANDO AS BALAS
-    for (i = 0; i < MAX_BULLETS; i++)
-        bullet[i].bullet_active = false;
+    struct Player p[2];
+    // -------------
+    FILE *arquivo = fopen("save.txt", "a+");
+    if (arquivo == NULL)
+    {
+        printf("Erro ao abrir o arquivo\n");
+        return 1;
+    }
 
     InitWindow(screenWidth, screenHeight, "HORDAS");
     SetTargetFPS(60);
@@ -56,7 +57,41 @@ int main(void)
     while (!WindowShouldClose())
     {
         // ========= UPDATE DE VARIAVEIS ============ //
-        // ---- VARIAVEIS MAIN CHARACTER ----
+        if ((IsKeyDown(KEY_SPACE) && endgame) || start)
+        {
+            endgame = false;
+            start = false;
+            fseek(arquivo, 0, SEEK_SET);
+            p[1].best_score = 0;
+            while (fscanf(arquivo, "%15s | %d\n", p[1].nome, &p[1].score) == 2)
+            {
+                if (p[1].score > p[1].best_score)
+                    p[1].best_score = p[1].score;
+            }
+            if (start)
+                p[0].score = 0;
+            if (p[0].score > 0)
+                fprintf(arquivo, "%s | %d\n", p[0].nome, p[0].score);
+            // -------------
+            // JOGADOR
+            p[0].score = 0;
+            strcpy(p[0].nome, "Pedro");
+            ch[0].raio_char = 10;
+            ch[0].posX_char = screenWidth / 2;
+            ch[0].posY_char = screenHeight / 2;
+            ch[0].speed_char = 5;
+            ch[0].cor_char = BLUE;
+            ch[0].char_active = true;
+            ch[0].vida_max = ch[0].vida = 16;
+            ch[0].damage = 3;
+            // DESATIVANDO INIMIGOS
+            for (i = 1; i < MAX_CHARS; i++)
+                ch[i].char_active = false;
+            // DESATIVANDO AS BALAS
+            for (i = 0; i < MAX_BULLETS; i++)
+                bullet[i].bullet_active = false;
+            // ---- VARIAVEIS MAIN CHARACTER ----
+        }
         if (!endgame)
         {
             ch[0].cor_char = BLUE;
@@ -75,33 +110,38 @@ int main(void)
                 ch[0].dx_char /= direcao;
                 ch[0].dy_char /= direcao;
             }
-            ch[0].proxX_char = ch[0].posX_char + ch[0].dx_char * ch[0].speed_char;
-            ch[0].proxY_char = ch[0].posY_char + ch[0].dy_char * ch[0].speed_char;
-            pode_mover = true;
-            for (i = 1; pode_mover && i < MAX_CHARS; i++)
+            ch[0].posX_char += ch[0].dx_char * ch[0].speed_char;
+            ch[0].posY_char += ch[0].dy_char * ch[0].speed_char;
+            for (i = 1; i < MAX_CHARS; i++)
             {
                 if (ch[i].char_active)
-                    if (sqrt(
-                            pow((ch[0].proxX_char - ch[i].posX_char), 2) +
-                            pow((ch[0].proxY_char - ch[i].posY_char), 2)) < ch[0].raio_char + ch[i].raio_char)
-                        pode_mover = false;
+                {
+                    ch[i].distX_char = ch[0].posX_char - ch[i].posX_char;
+                    ch[i].distY_char = ch[0].posY_char - ch[i].posY_char;
+                    direcao = sqrt(ch[i].distX_char * ch[i].distX_char + ch[i].distY_char * ch[i].distY_char);
+                    if (direcao < ch[0].raio_char + ch[i].raio_char && direcao > 0)
+                    {
+                        sobreposicao = ch[0].raio_char + ch[i].raio_char - direcao;
+                        ch[i].distX_char /= direcao;
+                        ch[i].distY_char /= direcao;
+                        ch[0].posX_char += ch[i].distX_char * sobreposicao;
+                        ch[0].posY_char += ch[i].distY_char * sobreposicao;
+                    }
+                }
             }
-            if (pode_mover)
-            {
-                ch[0].posX_char += ch[0].dx_char * ch[0].speed_char;
-                ch[0].posY_char += ch[0].dy_char * ch[0].speed_char;
-                if (ch[0].posX_char < ch[0].raio_char)
-                    ch[0].posX_char = ch[0].raio_char;
 
-                if (ch[0].posX_char > screenWidth - ch[0].raio_char)
-                    ch[0].posX_char = screenWidth - ch[0].raio_char;
+            if (ch[0].posX_char < ch[0].raio_char)
+                ch[0].posX_char = ch[0].raio_char;
 
-                if (ch[0].posY_char < ch[0].raio_char)
-                    ch[0].posY_char = ch[0].raio_char;
+            if (ch[0].posX_char > screenWidth - ch[0].raio_char)
+                ch[0].posX_char = screenWidth - ch[0].raio_char;
 
-                if (ch[0].posY_char > screenHeight - ch[0].raio_char)
-                    ch[0].posY_char = screenHeight - ch[0].raio_char;
-            }
+            if (ch[0].posY_char < ch[0].raio_char)
+                ch[0].posY_char = ch[0].raio_char;
+
+            if (ch[0].posY_char > screenHeight - ch[0].raio_char)
+                ch[0].posY_char = screenHeight - ch[0].raio_char;
+
             //-----------------------------------------
             // ---- VARIAVEIS INIMIGOS ----
             timer += GetFrameTime();
@@ -202,7 +242,11 @@ int main(void)
                             ch[i].cor_char = cor_damage;
                             ch[i].vida -= ch[0].damage;
                             if (ch[i].vida <= 0)
+                            {
                                 ch[i].char_active = false;
+                                p[0].score++;
+                                printf("score: %d\n", p[0].score);
+                            }
                         }
                     }
                 }
@@ -291,7 +335,11 @@ int main(void)
             EndDrawing();
         }
     }
+
     // =========================================== //
     CloseWindow();
+    if (p[0].score > 0)
+        fprintf(arquivo, "%15s | %d\n", p[0].nome, p[0].score);
+    fclose(arquivo);
     return 0;
 }

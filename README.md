@@ -33,7 +33,7 @@ O objetivo é desenvolver um jogo inspirado em títulos como Vampire Survivors, 
 - [x] Colisão entre balas e inimigos
 
 ### Próximas etapas
-- [ ] Sistema de vida
+- [x] Sistema de vida
 - [ ] Sistema de ondas
 - [ ] Pontuação
 - [ ] Game Over e reinício
