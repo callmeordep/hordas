@@ -24,7 +24,7 @@ O objetivo é desenvolver um jogo inspirado em títulos como Vampire Survivors, 
 - [x] Detecção de colisão entre jogador e inimigo
 - [x] Bloqueio de movimento para impedir sobreposição entre os personagens
 - [x] Lógica generalizada para percorrer todos os inimigos ativos
-- [ ] Múltiplos inimigos em jogo *(em andamento)*
+- [x] Múltiplos inimigos em jogo
 
 ### Disparos
 - [x] Disparo com o botão esquerdo do mouse na direção do cursor
