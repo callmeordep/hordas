@@ -41,7 +41,7 @@ int main(void)
     ch[0].speed_char = 5;
     ch[0].cor_char = BLUE;
     ch[0].char_active = true;
-    ch[0].vida_max = ch[0].vida = 15;
+    ch[0].vida_max = ch[0].vida = 16;
     ch[0].damage = 3;
     // DESATIVANDO INIMIGOS
     for (i = 1; i < MAX_CHARS; i++)
@@ -155,7 +155,7 @@ int main(void)
                             ch[i].origcolor_char = BEIGE;
                             break;
                         }
-                        ch[i].damage = 1;
+                        ch[i].damage = 2;
                         ch[i].vida_max = ch[i].vida = 6;
                         ch[i].speed_char = 2;
                         ch[i].char_active = true;
@@ -175,7 +175,7 @@ int main(void)
                 direcao = sqrt(ch[i].distX_char * ch[i].distX_char + ch[i].distY_char * ch[i].distY_char);
                 if (direcao < ch[0].raio_char + ch[i].raio_char)
                 {
-                    danototal += ch[0].damage;
+                    danototal += ch[i].damage;
                     ch[i].cor_char = cor_damage;
                     ch[0].cor_char = RED;
                 }
