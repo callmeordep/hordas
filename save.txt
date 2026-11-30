@@ -27,3 +27,7 @@ user: DSADSA | score: 50 | onda: 4
 user: LOQSA | score: 18 | onda: 2
 user: DSADAS | score: 1 | onda: 1
 user: DSASA | score: 8 | onda: 1
+user: PEDRO | score: 27 | onda: 3
+user: PEDRO | score: 50 | onda: 5
+user: LUCAS | score: 9 | onda: 2
+user: PEDRO | score: 2 | onda: 1
