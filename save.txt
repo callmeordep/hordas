@@ -11,3 +11,5 @@ user: LOSDA | score: 4 | onda: 1
 user: DSADSA | score: 8 | onda: 1
 user: DASDA | score: 6 | onda: 1
 user: DDSA | score: 8 | onda: 2
+user: PEDRO | score: 8 | onda: 1
+user: PEDRO | score: 8 | onda: 2

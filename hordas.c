@@ -4,8 +4,10 @@
 #include <string.h>
 #define MAX_TIROS 50
 #define MAX_CHARS 20
-#define screenWidth 1280
-#define screenHeight 720
+#define SCREEN_WIDTH 1280
+#define SCREEN_HEIGHT 720
+#define largura_healthbar 30
+#define altura_healthbar 6
 struct Jogador
 {
     char nome[16];
@@ -39,25 +41,25 @@ struct Time
     float dano, onda, frame;
 };
 void digitarNome(struct Jogador *p, bool *nome, bool *iniciar);
-bool iniciarJogo(struct Personagem *ch, struct Jogador *p, FILE *arquivo, struct Tiro *Tiro, bool iniciar, struct Horda *h, struct Time *tempo);
+bool iniciarJogo(struct Personagem *ch, struct Jogador *p, FILE *arquivo, struct Tiro *tiro, bool iniciar, struct Horda *h, struct Time *tempo);
 void atualizarJogador(struct Personagem *ch);
-bool atualizarInimigo(struct Personagem *ch, struct Jogador *p, struct Tiro *Tiro, struct Horda *h, struct Time *tempo);
-void atualizarTiro(struct Tiro *Tiro, struct Personagem *ch);
+bool atualizarInimigo(struct Personagem *ch, struct Jogador *p, struct Tiro *tiro, struct Horda *h, struct Time *tempo);
+void atualizartiro(struct Tiro *tiro, struct Personagem *ch);
 void atualizarOnda(struct Horda *h, struct Time *tempo);
+void desenhaFormas(struct Jogador *p, struct Personagem *ch, struct Tiro *tiro, struct Horda *h, struct Time *tempo);
+void desenhaFimdejogo(void);
+void desenhaTelainicio(struct Jogador *p);
 int main(void)
 {
-    // GLOBAIS
-    int i;
     bool endgame, start, nameinput;
     endgame = nameinput = start = false;
-    const float largura_healthbar = 30;
-    const float altura_healthbar = 6;
     // structs declaration
     struct Personagem ch[MAX_CHARS];
-    struct Tiro Tiro[MAX_TIROS];
+    struct Tiro tiro[MAX_TIROS];
     struct Jogador p[3];
     struct Horda h;
     struct Time tempo;
+    // -------------
     p[0].nome[0] = '\0';
     // -------------
     FILE *arquivo = fopen("save.txt", "a+");
@@ -67,7 +69,7 @@ int main(void)
         return 1;
     }
 
-    InitWindow(screenWidth, screenHeight, "HORDAS");
+    InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "HORDAS");
     SetTargetFPS(60);
 
     while (!WindowShouldClose())
@@ -77,56 +79,25 @@ int main(void)
         if (nameinput)
         {
             if ((IsKeyDown(KEY_SPACE) && endgame) || start)
-                endgame = start = iniciarJogo(ch, p, arquivo, Tiro, start, &h, &tempo);
+                endgame = start = iniciarJogo(ch, p, arquivo, tiro, start, &h, &tempo);
             if (!endgame)
             {
                 atualizarOnda(&h, &tempo);
                 atualizarJogador(ch);
-                endgame = atualizarInimigo(ch, p, Tiro, &h, &tempo);
-                atualizarTiro(Tiro, ch);
+                endgame = atualizarInimigo(ch, p, tiro, &h, &tempo);
+                atualizartiro(tiro, ch);
             }
-            //------------------------------------------
-            // =========================================== //
         }
         // ============ MUDANCAS NA TELA ============= //
         if (!nameinput)
-        {
-            BeginDrawing();
-            ClearBackground(RAYWHITE);
-            DrawText(TextFormat("DIGITE SEU NOME: %s", p[0].nome), screenWidth / 2 - 200, screenHeight / 2 - 20, 30, RED);
-            EndDrawing();
-        }
+            desenhaTelainicio(p);
         else
         {
             if (!endgame)
-            {
-                BeginDrawing();
-                ClearBackground(RAYWHITE);
-                for (i = 0; i < MAX_CHARS; i++)
-                    if (ch[i].obj.active)
-                    {
-                        DrawCircle(ch[i].obj.posX, ch[i].obj.posY, ch[i].obj.raio, ch[i].obj.cor);
-                        DrawRectangle(ch[i].obj.posX - largura_healthbar / 2, ch[i].obj.posY - ch[i].obj.raio - 10,
-                                      largura_healthbar, altura_healthbar, DARKGRAY);
-                        DrawRectangle(ch[i].obj.posX - largura_healthbar / 2, ch[i].obj.posY - ch[i].obj.raio - 10,
-                                      largura_healthbar * (ch[i].vida / ch[i].vida_max), altura_healthbar, DARKGREEN);
-                    }
-                for (i = 0; i < MAX_TIROS; i++)
-                    if (Tiro[i].obj.active)
-                        DrawCircle(Tiro[i].obj.posX, Tiro[i].obj.posY, Tiro[i].obj.raio, Tiro[i].obj.cor);
-                DrawText(TextFormat("SCORE: %d", p[0].score), 10, 10, 20, GREEN);
-                DrawText(TextFormat("BEST SCORE: %d - %s", p[2].best_score, p[2].nome), 10, 35, 20, GREEN);
-                DrawText(TextFormat("Jogador: %s", p[0].nome), 10, 60, 20, GREEN);
-                DrawText(TextFormat("ONDA: %d | VIVOS: %d | FALTAM NASCER: %d | PROX ONDA EM: %.0f", h.onda, h.vivos, h.faltam_nascer, 3.0f - tempo.onda), 10, 85, 20, GREEN);
-                EndDrawing();
-            }
+                desenhaFormas(p, ch, tiro, &h, &tempo);
+
             else
-            {
-                BeginDrawing();
-                ClearBackground(RAYWHITE);
-                DrawText(TextFormat("FIM DE JOGO"), screenWidth / 2 - 200, screenHeight / 2 - 20, 60, RED);
-                EndDrawing();
-            }
+                desenhaFimdejogo();
         }
     }
 
@@ -173,7 +144,7 @@ void digitarNome(struct Jogador *p, bool *nome, bool *iniciar)
     }
 }
 
-bool iniciarJogo(struct Personagem *ch, struct Jogador *p, FILE *arquivo, struct Tiro *Tiro, bool iniciar, struct Horda *h, struct Time *tempo)
+bool iniciarJogo(struct Personagem *ch, struct Jogador *p, FILE *arquivo, struct Tiro *tiro, bool iniciar, struct Horda *h, struct Time *tempo)
 {
     int i;
     fseek(arquivo, 0, SEEK_SET);
@@ -195,8 +166,8 @@ bool iniciarJogo(struct Personagem *ch, struct Jogador *p, FILE *arquivo, struct
     // JOGADOR
     p[0].score = 0;
     ch[0].obj.raio = 10;
-    ch[0].obj.posX = screenWidth / 2;
-    ch[0].obj.posY = screenHeight / 2;
+    ch[0].obj.posX = SCREEN_WIDTH / 2;
+    ch[0].obj.posY = SCREEN_HEIGHT / 2;
     ch[0].obj.speed = 5;
     ch[0].obj.cor = BLUE;
     ch[0].obj.cor_dano = RED;
@@ -209,7 +180,7 @@ bool iniciarJogo(struct Personagem *ch, struct Jogador *p, FILE *arquivo, struct
         ch[i].obj.active = false;
     // DESATIVANDO AS BALAS
     for (i = 0; i < MAX_TIROS; i++)
-        Tiro[i].obj.active = false;
+        tiro[i].obj.active = false;
     h->onda = h->faltam_nascer = h->vivos = tempo->onda = tempo->frame = tempo->dano = 0;
     return false;
 }
@@ -270,16 +241,16 @@ void atualizarJogador(struct Personagem *ch)
     if (ch[0].obj.posX < ch[0].obj.raio)
         ch[0].obj.posX = ch[0].obj.raio;
 
-    if (ch[0].obj.posX > screenWidth - ch[0].obj.raio)
-        ch[0].obj.posX = screenWidth - ch[0].obj.raio;
+    if (ch[0].obj.posX > SCREEN_WIDTH - ch[0].obj.raio)
+        ch[0].obj.posX = SCREEN_WIDTH - ch[0].obj.raio;
 
     if (ch[0].obj.posY < ch[0].obj.raio)
         ch[0].obj.posY = ch[0].obj.raio;
 
-    if (ch[0].obj.posY > screenHeight - ch[0].obj.raio)
-        ch[0].obj.posY = screenHeight - ch[0].obj.raio;
+    if (ch[0].obj.posY > SCREEN_HEIGHT - ch[0].obj.raio)
+        ch[0].obj.posY = SCREEN_HEIGHT - ch[0].obj.raio;
 }
-bool atualizarInimigo(struct Personagem *ch, struct Jogador *p, struct Tiro *Tiro, struct Horda *h, struct Time *tempo)
+bool atualizarInimigo(struct Personagem *ch, struct Jogador *p, struct Tiro *tiro, struct Horda *h, struct Time *tempo)
 {
     bool endgame = false;
     float direcao;
@@ -302,19 +273,19 @@ bool atualizarInimigo(struct Personagem *ch, struct Jogador *p, struct Tiro *Tir
                     {
                     case 0:
                         ch[i].obj.posX = 0;
-                        ch[i].obj.posY = GetRandomValue(0, screenHeight);
+                        ch[i].obj.posY = GetRandomValue(0, SCREEN_HEIGHT);
                         break;
                     case 1:
-                        ch[i].obj.posX = screenWidth;
-                        ch[i].obj.posY = GetRandomValue(0, screenHeight);
+                        ch[i].obj.posX = SCREEN_WIDTH;
+                        ch[i].obj.posY = GetRandomValue(0, SCREEN_HEIGHT);
                         break;
                     case 2:
                         ch[i].obj.posY = 0;
-                        ch[i].obj.posX = GetRandomValue(0, screenWidth);
+                        ch[i].obj.posX = GetRandomValue(0, SCREEN_WIDTH);
                         break;
                     case 3:
-                        ch[i].obj.posY = screenHeight;
-                        ch[i].obj.posX = GetRandomValue(0, screenWidth);
+                        ch[i].obj.posY = SCREEN_HEIGHT;
+                        ch[i].obj.posX = GetRandomValue(0, SCREEN_WIDTH);
                         break;
                     }
                     sort = GetRandomValue(0, 5);
@@ -377,14 +348,14 @@ bool atualizarInimigo(struct Personagem *ch, struct Jogador *p, struct Tiro *Tir
         }
         for (j = 0; j < MAX_TIROS; j++)
         {
-            if (Tiro[j].obj.active)
+            if (tiro[j].obj.active)
             {
                 direcao = sqrt(
-                    pow(Tiro[j].obj.posX - ch[i].obj.posX, 2) +
-                    pow(Tiro[j].obj.posY - ch[i].obj.posY, 2));
-                if (direcao <= Tiro[j].obj.raio + ch[i].obj.raio)
+                    pow(tiro[j].obj.posX - ch[i].obj.posX, 2) +
+                    pow(tiro[j].obj.posY - ch[i].obj.posY, 2));
+                if (direcao <= tiro[j].obj.raio + ch[i].obj.raio)
                 {
-                    Tiro[j].obj.active = false;
+                    tiro[j].obj.active = false;
                     ch[i].obj.cor = ch[i].obj.cor_dano;
                     ch[i].vida -= ch[0].damage;
                     if (ch[i].vida <= 0)
@@ -419,7 +390,7 @@ bool atualizarInimigo(struct Personagem *ch, struct Jogador *p, struct Tiro *Tir
     }
     return endgame;
 }
-void atualizarTiro(struct Tiro *Tiro, struct Personagem *ch)
+void atualizartiro(struct Tiro *tiro, struct Personagem *ch)
 {
     Vector2 mouse = GetMousePosition();
     int i;
@@ -427,38 +398,75 @@ void atualizarTiro(struct Tiro *Tiro, struct Personagem *ch)
     if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
     {
         for (i = 0; i < MAX_TIROS; i++)
-            if (!Tiro[i].obj.active)
+            if (!tiro[i].obj.active)
             {
-                Tiro[i].obj.posX = ch[0].obj.posX;
-                Tiro[i].obj.posY = ch[0].obj.posY;
-                Tiro[i].obj.active = true;
-                Tiro[i].obj.cor = BLACK;
-                Tiro[i].obj.speed = 8;
-                Tiro[i].obj.raio = 4;
-                Tiro[i].posX_target = mouse.x - ch[0].obj.posX;
-                Tiro[i].posY_target = mouse.y - ch[0].obj.posY;
+                tiro[i].obj.posX = ch[0].obj.posX;
+                tiro[i].obj.posY = ch[0].obj.posY;
+                tiro[i].obj.active = true;
+                tiro[i].obj.cor = BLACK;
+                tiro[i].obj.speed = 8;
+                tiro[i].obj.raio = 4;
+                tiro[i].posX_target = mouse.x - ch[0].obj.posX;
+                tiro[i].posY_target = mouse.y - ch[0].obj.posY;
                 break;
             }
     }
     for (i = 0; i < MAX_TIROS; i++)
     {
-        if (Tiro[i].obj.active)
+        if (tiro[i].obj.active)
         {
-            direcao = sqrt(Tiro[i].posX_target * Tiro[i].posX_target + Tiro[i].posY_target * Tiro[i].posY_target);
+            direcao = sqrt(tiro[i].posX_target * tiro[i].posX_target + tiro[i].posY_target * tiro[i].posY_target);
             if (direcao > 0)
             {
-                Tiro[i].posX_target /= direcao;
-                Tiro[i].posY_target /= direcao;
+                tiro[i].posX_target /= direcao;
+                tiro[i].posY_target /= direcao;
             }
-            Tiro[i].obj.posX += Tiro[i].posX_target * Tiro[i].obj.speed;
-            Tiro[i].obj.posY += Tiro[i].posY_target * Tiro[i].obj.speed;
-            if (Tiro[i].obj.posX - Tiro[i].obj.raio > screenWidth ||
-                Tiro[i].obj.posX + Tiro[i].obj.raio < 0 ||
-                Tiro[i].obj.posY - Tiro[i].obj.raio > screenHeight ||
-                Tiro[i].obj.posY + Tiro[i].obj.raio < 0)
+            tiro[i].obj.posX += tiro[i].posX_target * tiro[i].obj.speed;
+            tiro[i].obj.posY += tiro[i].posY_target * tiro[i].obj.speed;
+            if (tiro[i].obj.posX - tiro[i].obj.raio > SCREEN_WIDTH ||
+                tiro[i].obj.posX + tiro[i].obj.raio < 0 ||
+                tiro[i].obj.posY - tiro[i].obj.raio > SCREEN_HEIGHT ||
+                tiro[i].obj.posY + tiro[i].obj.raio < 0)
             {
-                Tiro[i].obj.active = false;
+                tiro[i].obj.active = false;
             }
         }
     }
+}
+void desenhaTelainicio(struct Jogador *p)
+{
+    BeginDrawing();
+    ClearBackground(RAYWHITE);
+    DrawText(TextFormat("DIGITE SEU NOME: %s", p[0].nome), SCREEN_WIDTH / 2 - 200, SCREEN_HEIGHT / 2 - 20, 30, RED);
+    EndDrawing();
+}
+void desenhaFormas(struct Jogador *p, struct Personagem *ch, struct Tiro *tiro, struct Horda *h, struct Time *tempo)
+{
+    int i;
+    BeginDrawing();
+    ClearBackground(RAYWHITE);
+    for (i = 0; i < MAX_CHARS; i++)
+        if (ch[i].obj.active)
+        {
+            DrawCircle(ch[i].obj.posX, ch[i].obj.posY, ch[i].obj.raio, ch[i].obj.cor);
+            DrawRectangle(ch[i].obj.posX - largura_healthbar / 2, ch[i].obj.posY - ch[i].obj.raio - 10,
+                          largura_healthbar, altura_healthbar, DARKGRAY);
+            DrawRectangle(ch[i].obj.posX - largura_healthbar / 2, ch[i].obj.posY - ch[i].obj.raio - 10,
+                          largura_healthbar * (ch[i].vida / ch[i].vida_max), altura_healthbar, DARKGREEN);
+        }
+    for (i = 0; i < MAX_TIROS; i++)
+        if (tiro[i].obj.active)
+            DrawCircle(tiro[i].obj.posX, tiro[i].obj.posY, tiro[i].obj.raio, tiro[i].obj.cor);
+    DrawText(TextFormat("SCORE: %d", p[0].score), 10, 10, 20, GREEN);
+    DrawText(TextFormat("BEST SCORE: %d - %s", p[2].best_score, p[2].nome), 10, 35, 20, GREEN);
+    DrawText(TextFormat("Jogador: %s", p[0].nome), 10, 60, 20, GREEN);
+    DrawText(TextFormat("ONDA: %d | VIVOS: %d | FALTAM NASCER: %d | PROX ONDA EM: %.0f", h->onda, h->vivos, h->faltam_nascer, 3.0f - tempo->onda), 10, 85, 20, GREEN);
+    EndDrawing();
+}
+void desenhaFimdejogo(void)
+{
+    BeginDrawing();
+    ClearBackground(RAYWHITE);
+    DrawText(TextFormat("FIM DE JOGO"), SCREEN_WIDTH / 2 - 200, SCREEN_HEIGHT / 2 - 20, 60, RED);
+    EndDrawing();
 }
