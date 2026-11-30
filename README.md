@@ -25,14 +25,14 @@ O objetivo é desenvolver um jogo inspirado em títulos como Vampire Survivors, 
 - [x] Múltiplos inimigos em jogo
 - [x] Surgimento em bordas aleatórias da tela
 - [x] Cores aleatórias
-- [ ] Colisão entre inimigos
+- [x] Colisão entre inimigos
 
 ### Ondas
 - [x] Sistema de ondas: cada onda tem uma quantidade fixa de inimigos, que cresce a cada onda
 - [x] Nova onda começa quando todos os inimigos da anterior foram derrotados
 - [x] Inimigos aguardam um espaço livre quando o limite simultâneo é atingido
 - [ ] Pausa entre ondas com aviso na tela
-- [ ] Dificuldade crescente (vida, velocidade e ritmo de surgimento)
+- [x] Dificuldade crescente (vida, velocidade e ritmo de surgimento)
 
 ### Disparos
 - [x] Disparo com o botão esquerdo do mouse na direção do cursor

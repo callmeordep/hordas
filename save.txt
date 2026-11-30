@@ -13,3 +13,17 @@ user: DASDA | score: 6 | onda: 1
 user: DDSA | score: 8 | onda: 2
 user: PEDRO | score: 8 | onda: 1
 user: PEDRO | score: 8 | onda: 2
+user: PEDRO | score: 33 | onda: 3
+user: PEDA | score: 8 | onda: 1
+user: PEDRO | score: 8 | onda: 1
+user: ADSDS | score: 120 | onda: 8
+user: LUCASSSS | score: 36 | onda: 4
+user: OEDRI | score: 17 | onda: 2
+user: DSADAS | score: 8 | onda: 1
+user: DSADSA | score: 19 | onda: 2
+user: CSACDAS | score: 3 | onda: 1
+user: DASDSA | score: 8 | onda: 1
+user: DSADSA | score: 50 | onda: 4
+user: LOQSA | score: 18 | onda: 2
+user: DSADAS | score: 1 | onda: 1
+user: DSASA | score: 8 | onda: 1
