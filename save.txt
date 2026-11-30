@@ -1,3 +1,13 @@
 user: PEDROCA | score: 50 | onda: 5
 user: DAS | score: 8 | onda: 1
 user: ACX | score: 33 | onda: 4
+user: PEDROCAS | score: 1 | onda: 1
+user: LOCAS | score: 8 | onda: 2
+user: PEDROCASX | score: 8 | onda: 2
+user: PEDRO | score: 8 | onda: 2
+user: LSAD | score: 19 | onda: 3
+user: DSADA | score: 9 | onda: 2
+user: LOSDA | score: 4 | onda: 1
+user: DSADSA | score: 8 | onda: 1
+user: DASDA | score: 6 | onda: 1
+user: DDSA | score: 8 | onda: 2
