@@ -4,15 +4,20 @@
     {
       "label": "build raylib",
       "type": "shell",
-      "command": "C:/raylib/w64devkit/bin/gcc.exe",
-      "args": [
-        "-g", "${file}",
-        "-o", "${fileDirname}/${fileBasenameNoExtension}.exe",
-        "-I", "C:/raylib/raylib/src",
-        "-L", "C:/raylib/raylib/src",
-        "-lraylib", "-lopengl32", "-lgdi32", "-lwinmm"
-      ],
-      "group": { "kind": "build", "isDefault": true }
+      "group": { "kind": "build", "isDefault": true },
+      "windows": {
+        "command": "gcc",
+        "args": ["hordas.c", "-o", "hordas.exe", "-g", "-Wall",
+                 "-IC:/raylib/raylib/src", "-LC:/raylib/raylib/src",
+                 "-lraylib", "-lopengl32", "-lgdi32", "-lwinmm"]
+      },
+      "linux": {
+  "command": "gcc",
+  "args": ["hordas.c", "-o", "hordas", "-g", "-Wall",
+           "-I${env:HOME}/raylib/src", "-L${env:HOME}/raylib/src",
+           "-lraylib", "-lGL", "-lm", "-lpthread", "-ldl", "-lrt", "-lX11"]
+},
+      "problemMatcher": ["$gcc"]
     }
   ]
 }

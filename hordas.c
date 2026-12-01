@@ -2,7 +2,7 @@
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
-#define MAX_TIROS 50
+#define MAX_TIROS 50                                                           
 #define MAX_CHARS 50
 #define SCREEN_WIDTH 1280
 #define SCREEN_HEIGHT 720
@@ -295,7 +295,7 @@ void atualizarJogador(struct Personagem *ch, float delta)
 }
 void nascerInimigos(struct Personagem *ch, struct Horda *horda, struct Tempo *tempo)
 {
-    int sort, i, j;
+    int sort, i;
     tempo->frame += tempo->delta;
     if (horda->faltam_nascer > 0)
     {
