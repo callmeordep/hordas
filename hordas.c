@@ -18,7 +18,7 @@ struct Jogador
 struct Horda
 {
     int onda, vivos, faltam_nascer;
-    float speed, dano;
+    float speed, dano, danototal;
 };
 struct Objeto
 {
@@ -42,30 +42,28 @@ struct Time
     float dano, onda, frame, delta;
 };
 void digitarNome(struct Jogador *jogador, bool *nome, bool *iniciar);
-bool iniciarJogo(struct Personagem *ch, struct Jogador *jogador, struct Jogador *recorde, FILE *arquivo, struct Tiro *tiro, bool iniciar, struct Horda *horda, struct Time *tempo);
+void salvarJogo(struct Jogador *jogador, struct Jogador *recorde, struct Horda *horda, bool *iniciar, FILE *arquivo);
+void zerarVariaveis(struct Personagem *ch, struct Jogador *jogador, struct Tiro *tiro, struct Horda *horda, struct Time *tempo);
 void atualizarJogador(struct Personagem *ch, float delta);
-bool atualizarInimigo(struct Personagem *ch, struct Jogador *jogador, struct Jogador *recorde, struct Tiro *tiro, struct Horda *horda, struct Time *tempo);
+void nascerInimigos(struct Personagem *ch, struct Horda *horda, struct Time *tempo);
+void colisaoInimigoJogador(struct Personagem *ch, struct Jogador *jogador, struct Jogador *recorde, struct Tiro *tiro, struct Horda *horda, struct Time *tempo);
+void colisaoInimigoInimigo(struct Personagem *ch);
+void aplicarDano(struct Personagem *ch, struct Time *tempo, bool *fimdejogo, struct Horda *horda);
 void atualizarTiro(struct Tiro *tiro, struct Personagem *ch, float delta);
 void atualizarOnda(struct Horda *horda, struct Time *tempo);
-void desenhaFormas(struct Jogador *jogador, struct Jogador *recorde, struct Personagem *ch, struct Tiro *tiro, struct Horda *horda, struct Time *tempo);
+void desenhaJogo(struct Jogador *jogador, struct Jogador *recorde, struct Personagem *ch, struct Tiro *tiro, struct Horda *horda, struct Time *tempo);
 void desenhaFimdejogo(void);
 void desenhaTelainicio(struct Jogador *jogador);
 int main(void)
 {
-    bool endgame, start, nameinput;
-    endgame = nameinput = start = false;
-
-    // structs declaration
+    bool fimdejogo, iniciar, temnome;
     struct Personagem ch[MAX_CHARS];
     struct Tiro tiro[MAX_TIROS];
     struct Jogador jogador, recorde;
     struct Horda horda;
     struct Time tempo;
-
-    // -------------
     jogador.nome[0] = '\0';
-    // -------------
-
+    fimdejogo = iniciar = temnome = false;
     FILE *arquivo = fopen("save.txt", "a+");
     if (arquivo == NULL)
     {
@@ -77,40 +75,42 @@ int main(void)
 
     while (!WindowShouldClose())
     {
-
         // ========= UPDATE DE VARIAVEIS ============ //
         tempo.delta = GetFrameTime();
-        digitarNome(&jogador, &nameinput, &start);
-
-        if (nameinput)
+        digitarNome(&jogador, &temnome, &iniciar);
+        if (temnome)
         {
-            if ((IsKeyDown(KEY_SPACE) && endgame) || start)
-                endgame = start = iniciarJogo(ch, &jogador, &recorde, arquivo, tiro, start, &horda, &tempo);
-            if (!endgame)
+            if ((IsKeyDown(KEY_SPACE) && fimdejogo) || iniciar)
+            {
+                salvarJogo(&jogador, &recorde, &horda, &iniciar, arquivo);
+                zerarVariaveis(ch, &jogador, tiro, &horda, &tempo);
+                fimdejogo = false;
+            }
+            if (!fimdejogo)
             {
                 atualizarOnda(&horda, &tempo);
                 atualizarJogador(ch, tempo.delta);
-                endgame = atualizarInimigo(ch, &jogador, &recorde, tiro, &horda, &tempo);
+                nascerInimigos(ch, &horda, &tempo);
+                colisaoInimigoJogador(ch, &jogador, &recorde, tiro, &horda, &tempo);
+                colisaoInimigoInimigo(ch);
+                aplicarDano(ch, &tempo, &fimdejogo, &horda);
                 atualizarTiro(tiro, ch, tempo.delta);
             }
         }
         // ============ MUDANCAS NA TELA ============= //
-        if (!nameinput)
+        if (!temnome)
             desenhaTelainicio(&jogador);
         else
         {
-            if (!endgame)
-                desenhaFormas(&jogador, &recorde, ch, tiro, &horda, &tempo);
+            if (!fimdejogo)
+                desenhaJogo(&jogador, &recorde, ch, tiro, &horda, &tempo);
             else
                 desenhaFimdejogo();
         }
     }
-
     // =========================================== //
     CloseWindow();
-    if (jogador.score > 0 && nameinput)
-        fprintf(arquivo, "user: %s | score: %d | onda: %d\n", jogador.nome, jogador.score, horda.onda);
-
+    salvarJogo(&jogador, &recorde, &horda, &iniciar, arquivo);
     fclose(arquivo);
     return 0;
 }
@@ -131,6 +131,7 @@ void digitarNome(struct Jogador *jogador, bool *nome, bool *iniciar)
         }
         else if ((IsKeyPressed(KEY_ENTER) && letras > 0) || letras == 15)
         {
+            jogador->score = 0;
             jogador->nome[letras] = '\0';
             *nome = true;
             *iniciar = true;
@@ -149,29 +150,26 @@ void digitarNome(struct Jogador *jogador, bool *nome, bool *iniciar)
         }
     }
 }
-bool iniciarJogo(struct Personagem *ch, struct Jogador *jogador, struct Jogador *recorde, FILE *arquivo, struct Tiro *tiro, bool iniciar, struct Horda *horda, struct Time *tempo)
+void salvarJogo(struct Jogador *jogador, struct Jogador *recorde, struct Horda *horda, bool *iniciar, FILE *arquivo)
 {
+    fseek(arquivo, 0, SEEK_SET);
     int i;
     struct Jogador aux;
-
-    fseek(arquivo, 0, SEEK_SET);
     recorde->score = 0;
     recorde->nome[0] = '\0';
     while (fscanf(arquivo, "user: %15s | score: %d | onda: %d\n", aux.nome, &aux.score, &i) == 3)
-    {
         if (aux.score > recorde->score)
         {
             recorde->score = aux.score;
             strcpy(recorde->nome, aux.nome);
         }
-    }
-
-    if (iniciar)
-        jogador->score = 0;
-
     if (jogador->score > 0)
         fprintf(arquivo, "user: %s | score: %d | onda: %d\n", jogador->nome, jogador->score, horda->onda);
-    // -------------
+    *iniciar = false;
+}
+void zerarVariaveis(struct Personagem *ch, struct Jogador *jogador, struct Tiro *tiro, struct Horda *horda, struct Time *tempo)
+{
+    int i;
     // JOGADOR
     jogador->score = 0;
     ch[0].obj.raio = 10;
@@ -184,18 +182,21 @@ bool iniciarJogo(struct Personagem *ch, struct Jogador *jogador, struct Jogador 
     ch[0].obj.active = true;
     ch[0].vida_max = ch[0].vida = 16;
     ch[0].damage = 3;
-
     // DESATIVANDO INIMIGOS
     for (i = 1; i < MAX_CHARS; i++)
         ch[i].obj.active = false;
     // DESATIVANDO AS BALAS
     for (i = 0; i < MAX_TIROS; i++)
         tiro[i].obj.active = false;
-
-    horda->onda = horda->faltam_nascer = horda->vivos = tempo->onda = tempo->frame = tempo->dano = 0;
-    return false;
+    // ZERANDO HORDA
+    horda->onda = 0;
+    horda->faltam_nascer = 0;
+    horda->vivos = 0;
+    // ZERANDO TEMPO
+    tempo->onda = 0;
+    tempo->frame = 0;
+    tempo->dano = 0;
 }
-
 void atualizarOnda(struct Horda *horda, struct Time *tempo)
 {
     if (!horda->faltam_nascer && !horda->vivos)
@@ -275,16 +276,9 @@ void atualizarJogador(struct Personagem *ch, float delta)
     if (ch[0].obj.posY > SCREEN_HEIGHT - ch[0].obj.raio)
         ch[0].obj.posY = SCREEN_HEIGHT - ch[0].obj.raio;
 }
-bool atualizarInimigo(struct Personagem *ch, struct Jogador *jogador, struct Jogador *recorde, struct Tiro *tiro, struct Horda *horda, struct Time *tempo)
+void nascerInimigos(struct Personagem *ch, struct Horda *horda, struct Time *tempo)
 {
-    bool endgame = false;
-    float direcao, sobreposicao;
-    float distX_jogador, distY_jogador;
-    float distX_inimigo, distY_inimigo;
-    float danototal;
     int sort, i, j;
-    // LOGICA PRA DECIDIR QUANTOS VAO NASCER POR ONDA
-    
     tempo->frame += tempo->delta;
     if (horda->faltam_nascer > 0)
     {
@@ -353,33 +347,38 @@ bool atualizarInimigo(struct Personagem *ch, struct Jogador *jogador, struct Jog
             tempo->frame = 0;
         }
     }
-    danototal = 0;
-    // LOGICA PRA PERSEGUIR E CORRIGIR COLISAO ENTRE INIMIGO E JOGADOR
+}
+void colisaoInimigoJogador(struct Personagem *ch, struct Jogador *jogador, struct Jogador *recorde, struct Tiro *tiro, struct Horda *horda, struct Time *tempo)
+{
+    float direcao;
+    float distX, distY;
+    int i, j;
+    horda->danototal = 0;
     for (i = 1; i < MAX_CHARS; i++)
     {
         if (!ch[i].obj.active)
             continue;
 
         ch[i].obj.cor = ch[i].obj.origcolor;
-        distX_jogador = ch[0].obj.posX - ch[i].obj.posX;
-        distY_jogador = ch[0].obj.posY - ch[i].obj.posY;
-        direcao = sqrt(distX_jogador * distX_jogador + distY_jogador * distY_jogador);
+        distX = ch[0].obj.posX - ch[i].obj.posX;
+        distY = ch[0].obj.posY - ch[i].obj.posY;
+        direcao = sqrt(distX * distX + distY * distY);
         if (direcao < ch[0].obj.raio + ch[i].obj.raio + MARGEM_CONTATO)
         {
-            danototal += ch[i].damage;
+            horda->danototal += ch[i].damage;
             ch[i].obj.cor = ch[i].obj.cor_dano;
             ch[0].obj.cor = RED;
         }
 
         if (direcao > 0)
         {
-            distX_jogador /= direcao;
-            distY_jogador /= direcao;
+            distX /= direcao;
+            distY /= direcao;
         }
         if (direcao >= ch[0].obj.raio + ch[i].obj.raio)
         {
-            ch[i].obj.posX += distX_jogador * ch[i].obj.speed * tempo->delta;
-            ch[i].obj.posY += distY_jogador * ch[i].obj.speed * tempo->delta;
+            ch[i].obj.posX += distX * ch[i].obj.speed * tempo->delta;
+            ch[i].obj.posY += distY * ch[i].obj.speed * tempo->delta;
         }
         // LOGICA PRA LIDAR COM A COLISAO ENTRE TIRO E INIMIGO
         for (j = 0; j < MAX_TIROS; j++)
@@ -411,7 +410,12 @@ bool atualizarInimigo(struct Personagem *ch, struct Jogador *jogador, struct Jog
             }
         }
     }
-    // LOGICA PRA LIDAR COM A COLISAO ENTRE OS INIMIGOS
+}
+void colisaoInimigoInimigo(struct Personagem *ch)
+{
+    float direcao, sobreposicao;
+    float distX, distY;
+    int i, j;
     for (i = 1; i < MAX_CHARS; i++)
     {
         if (!ch[i].obj.active)
@@ -420,48 +424,46 @@ bool atualizarInimigo(struct Personagem *ch, struct Jogador *jogador, struct Jog
         {
             if (ch[j].obj.active)
             {
-                distX_inimigo = ch[i].obj.posX - ch[j].obj.posX;
-                distY_inimigo = ch[i].obj.posY - ch[j].obj.posY;
-                direcao = sqrt(distX_inimigo * distX_inimigo + distY_inimigo * distY_inimigo);
+                distX = ch[i].obj.posX - ch[j].obj.posX;
+                distY = ch[i].obj.posY - ch[j].obj.posY;
+                direcao = sqrt(distX * distX + distY * distY);
                 if (direcao < ch[i].obj.raio + ch[j].obj.raio && direcao > 0)
                 {
                     sobreposicao = ch[i].obj.raio + ch[j].obj.raio - direcao;
                     sobreposicao /= 2.0f;
-                    distX_inimigo /= direcao;
-                    distY_inimigo /= direcao;
-
-                    ch[i].obj.posX += distX_inimigo * sobreposicao;
-                    ch[i].obj.posY += distY_inimigo * sobreposicao;
-                    ch[j].obj.posX -= distX_inimigo * sobreposicao;
-                    ch[j].obj.posY -= distY_inimigo * sobreposicao;
+                    distX /= direcao;
+                    distY /= direcao;
+                    ch[i].obj.posX += distX * sobreposicao;
+                    ch[i].obj.posY += distY * sobreposicao;
+                    ch[j].obj.posX -= distX * sobreposicao;
+                    ch[j].obj.posY -= distY * sobreposicao;
                 }
             }
         }
     }
-    // LOGICA PRA APLICAR O DANO NO JOGADOR ACUMULADO NA COLISAO INIMIGO-JOGADOR
-    if (danototal > 0)
+}
+
+void aplicarDano(struct Personagem *ch, struct Time *tempo, bool *fimdejogo, struct Horda *horda)
+{
+    *fimdejogo = false;
+    if (horda->danototal > 0)
     {
         tempo->dano += tempo->delta;
         if (tempo->dano >= 0.75f)
         {
-            ch[0].vida -= danototal;
+            ch[0].vida -= horda->danototal;
             tempo->dano = 0;
 
             if (ch[0].vida <= 0)
             {
                 ch[0].obj.active = false;
-                endgame = true;
+                *fimdejogo = true;
             }
         }
     }
     else
-    {
         tempo->dano = 0;
-    }
-
-    return endgame;
 }
-
 void atualizarTiro(struct Tiro *tiro, struct Personagem *ch, float delta)
 {
     Vector2 mouse = GetMousePosition();
@@ -515,7 +517,7 @@ void desenhaTelainicio(struct Jogador *jogador)
     EndDrawing();
 }
 
-void desenhaFormas(struct Jogador *jogador, struct Jogador *recorde, struct Personagem *ch, struct Tiro *tiro, struct Horda *horda, struct Time *tempo)
+void desenhaJogo(struct Jogador *jogador, struct Jogador *recorde, struct Personagem *ch, struct Tiro *tiro, struct Horda *horda, struct Time *tempo)
 {
     int i;
 
