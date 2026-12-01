@@ -4,6 +4,7 @@ void digitarNome(struct Jogador *jogador, EstadoJogo *estado)
 {
     int letras, i;
     letras = strlen(jogador->nome);
+    int c;
     if (IsKeyPressed(KEY_BACKSPACE))
     {
         if (letras > 0)
@@ -19,15 +20,14 @@ void digitarNome(struct Jogador *jogador, EstadoJogo *estado)
     }
     else
     {
-        for (i = 33; i < 127 && letras < 15; i++)
-        {
-            if (IsKeyPressed(i))
+
+        while ((c = GetCharPressed()) > 0)
+            if ((c >= 33 && c <= 126) && letras < 15)
             {
-                jogador->nome[letras] = i;
+                jogador->nome[letras] = c;
                 jogador->nome[letras + 1] = '\0';
                 letras++;
             }
-        }
     }
 }
 void atualizarJogador(struct Personagem *ch, struct Tempo *tempo)
@@ -35,7 +35,7 @@ void atualizarJogador(struct Personagem *ch, struct Tempo *tempo)
     // ---- VARIAVEIS MAIN Personagem ----
     float direcao, sobreposicao, distX, distY;
     int i;
-    fmaxf(0,ch[0].flash_dano -= tempo->delta);
+    fmaxf(0, ch[0].flash_dano -= tempo->delta);
     ch[0].dx = ch[0].dy = 0;
     // RECEBE A DIRECAO E ATUALIZA A POSICAO
     if (IsKeyDown(KEY_W) || IsKeyDown(KEY_UP))

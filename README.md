@@ -20,7 +20,8 @@ O objetivo é desenvolver um jogo inspirado em títulos como Vampire Survivors, 
 - [x] Movimento limitado às bordas da janela
 - [x] Corrida (boost) segurando Shift
 - [x] Colisão com deslizamento: o jogador é empurrado para fora dos inimigos e pode contorná-los
-- [ ] Evolução de atributos entre ondas
+- [x] Evolução a cada 5 ondas: aumenta a vida máxima e o dano dos tiros
+- [x] Cura ao derrotar inimigos (limitada à vida máxima)
 
 ### Inimigos
 - [x] Perseguição ao jogador
@@ -28,14 +29,15 @@ O objetivo é desenvolver um jogo inspirado em títulos como Vampire Survivors, 
 - [x] Surgimento em bordas aleatórias da tela
 - [x] Cores aleatórias
 - [x] Colisão entre inimigos (não se empilham)
+- [x] Vida, dano e velocidade crescem por onda (velocidade com teto, para sempre ser possível fugir)
 - [ ] Tipos de inimigo com atributos diferentes
 
 ### Ondas
-- [x] Cada onda tem uma quantidade fixa de inimigos, que cresce a cada onda
+- [x] Cada onda tem uma quantidade de inimigos que cresce a cada onda
 - [x] Nova onda começa quando todos os inimigos da anterior foram derrotados
-- [x] Pausa de 3 segundos entre ondas, com contagem no HUD
+- [x] Pausa de 3 segundos entre ondas, com contagem regressiva na tela
 - [x] Inimigos aguardam um espaço livre quando o limite simultâneo é atingido
-- [ ] Dificuldade balanceada (junto com a evolução do jogador)
+- [x] Dificuldade balanceada, com todos os valores ajustáveis em `constantes.h`
 
 ### Disparos
 - [x] Disparo com o botão esquerdo do mouse na direção do cursor
@@ -49,60 +51,75 @@ O objetivo é desenvolver um jogo inspirado em títulos como Vampire Survivors, 
 - [x] Dano por contato, somando o dano de todos os inimigos encostados
 - [x] Margem de contato: o dano é detectado mesmo quando os círculos apenas se tocam
 - [x] Inimigos morrem ao perder toda a vida
+- [x] Piscada de dano com temporizador por personagem
 
 ### Estados do jogo
 - [x] Máquina de estados com `enum`: digitar nome, iniciar, jogando, pausa e fim de jogo
-- [x] Pausa com a tecla P
-- [x] Fim de jogo e reinício com a barra de espaço
+- [x] Pausa com a tecla P, com o jogo visível ao fundo
+- [x] Fim de jogo com o recorde em destaque e reinício com a barra de espaço
 
 ### Pontuação e progresso
-- [x] Tela para digitar o nome do jogador
+- [x] Tela para digitar o nome do jogador (aceita minúsculas e símbolos)
 - [x] Pontuação por inimigo derrotado
 - [x] Scores salvos em arquivo (`save.txt`), com nome, pontuação e onda alcançada
 - [x] Recorde exibido com o nome de quem o fez
-- [x] HUD com pontuação, recorde, jogador e onda atual
+- [x] HUD centralizado com nome e pontuação, e dica de controles no início
 
 ### Técnico
 - [x] Movimento baseado em delta time (independente do FPS)
 - [x] Código organizado em funções por responsabilidade
 - [x] Separação em múltiplos arquivos (`.h` e `.c`)
+- [x] Constantes de balanceamento centralizadas em `constantes.h`
+- [x] Um único `BeginDrawing`/`EndDrawing` por frame, com as telas desenhadas em camadas
+- [x] Função de texto centralizado com fundo opcional
 
 ### Polimento (planejado)
 - [ ] Sprites no lugar dos círculos
 - [ ] Efeitos sonoros
-- [ ] Piscada de dano com temporizador
-- [ ] Jogo visível ao fundo da tela de pausa
-- [ ] Textos centralizados
+
+## Estrutura do projeto
+
+| Arquivo | Conteúdo |
+|---|---|
+| `hordas.c` | `main` e máquina de estados |
+| `hordas.h` | structs, enum e protótipos |
+| `constantes.h` | valores de balanceamento e configuração |
+| `jogador.c` | entrada do nome e movimento do jogador |
+| `inimigo.c` | ondas, spawn, colisões e dano |
+| `tiros.c` | criação e movimento dos tiros |
+| `render.c` | todas as funções de desenho |
+| `save.c` | recorde, gravação e reinício de variáveis |
 
 ## Como executar
 
 É necessário ter um compilador C e a biblioteca raylib instalados e configurados.
 
-Exemplo de compilação no Linux:
+Linux:
 
-gcc hordas.c jogador.c tiros.c inimigo.c render.c save.c -o hordas -lraylib -lm -lGL -lpthread -ldl -lrt -lX11
+```
+gcc hordas.c jogador.c inimigo.c tiros.c render.c save.c -o hordas -lraylib -lm -lGL -lpthread -ldl -lrt -lX11
+```
 
-Exemplo de compilação no Windows (w64devkit, que acompanha a raylib):
-Bash
+Windows (w64devkit, que acompanha a raylib):
 
-gcc hordas.c jogador.c inimigo.c render.c save.c -o hordas.exe -lraylib -lopengl32 -lgdi32 -lwinmm
+```
+gcc hordas.c jogador.c inimigo.c tiros.c render.c save.c -o hordas.exe -lraylib -lopengl32 -lgdi32 -lwinmm
+```
 
-Dependendo da instalação, pode ser necessário indicar os caminhos da raylib com -I (headers) e -L (bibliotecas).
-Controles
+Dependendo da instalação, pode ser necessário indicar os caminhos da raylib com `-I` (headers) e `-L` (bibliotecas).
 
-WASD / setas: mover
+## Controles
 
-Shift: correr
+- WASD / setas: mover
+- Shift: correr
+- Botão esquerdo do mouse: atirar
+- P: pausar / continuar
+- Espaço: reiniciar após o fim de jogo
 
-Botão esquerdo do mouse: atirar
-
-P: pausar / continuar
-
-Espaço: reiniciar após o fim de jogo
-
-Status
+## Status
 
 Em desenvolvimento
-Autor
+
+## Autor
 
 Pedro Lucas
