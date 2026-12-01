@@ -50,12 +50,13 @@ int main(void)
         case ESTADO_PAUSA:
             if (IsKeyPressed(KEY_P))
                 estado = ESTADO_JOGANDO;
-            desenhaJogo(&jogador, &recorde, ch, tiro, &horda, &tempo);
+            if (horda.vivos && horda.faltam_nascer)
+                desenhaJogo(&jogador, &recorde, ch, tiro, &horda, &tempo);
             desenhaPausa();
             break;
         case ESTADO_FIM_DE_JOGO:
             desenhaJogo(&jogador, &recorde, ch, tiro, &horda, &tempo);
-            desenhaFimdejogo();
+            desenhaFimdejogo(&jogador, &recorde, &horda);
             if (IsKeyDown(KEY_SPACE))
             {
                 salvarJogo(&jogador, &horda, arquivo);

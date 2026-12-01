@@ -58,6 +58,7 @@ void atualizarOnda(struct Horda *horda, struct Tempo *tempo, struct Personagem *
 void desenhaTelainicio(struct Jogador *jogador);
 void desenhaJogo(struct Jogador *jogador, struct Jogador *recorde, struct Personagem *ch, struct Tiro *tiro, struct Horda *horda, struct Tempo *tempo);
 void desenhaPausa(void);
-void desenhaFimdejogo(void);
+void desenhaFimdejogo(struct Jogador *jogador, struct Jogador *recorde, struct Horda *horda);
+void desenhaTextoCentralizado(const char *texto, int tam_fonte, int margem, Color cor, bool fundo, Color cor_fundo);
 
 #endif

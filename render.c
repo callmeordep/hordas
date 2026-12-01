@@ -2,50 +2,71 @@
 
 void desenhaTelainicio(struct Jogador *jogador)
 {
-    int tam_fonte = 45;
-    const char *texto = TextFormat("DIGITE SEU NOME: %s", jogador->nome);
-    int tam_texto = MeasureText(texto, tam_fonte);
-    float x = SCREEN_WIDTH / 2 - tam_texto / 2;
-    float y = SCREEN_HEIGHT / 2 - tam_fonte / 2;
-    DrawText(TextFormat(texto), x, y, tam_fonte, BLACK);
+    DrawRectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, Fade(DARKGRAY, 0.90f));
+    int tam_fonte = 60;
+    desenhaTextoCentralizado(TextFormat("DIGITE SEU NOME: %s", jogador->nome), tam_fonte, SCREEN_HEIGHT / 2 - tam_fonte / 2, WHITE, false, WHITE);
 }
 void desenhaPausa(void)
 {
     DrawRectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, Fade(DARKGRAY, 0.65f));
     int tam_fonte = 100;
-    const char *texto = TextFormat("PAUSA");
-    int tam_texto = MeasureText(texto, tam_fonte);
-    float x = SCREEN_WIDTH / 2 - tam_texto / 2;
-    float y = SCREEN_HEIGHT / 2 - tam_fonte / 2;
-    DrawText(TextFormat(texto), x, y, tam_fonte, YELLOW);
+    desenhaTextoCentralizado(TextFormat("PAUSA"), tam_fonte, SCREEN_HEIGHT / 2 - tam_fonte / 2, RED, false, WHITE);
 }
 void desenhaJogo(struct Jogador *jogador, struct Jogador *recorde, struct Personagem *ch, struct Tiro *tiro, struct Horda *horda, struct Tempo *tempo)
 {
     int i;
+    int tam_fonte;
     for (i = 0; i < MAX_CHARS; i++)
         if (ch[i].obj.active)
         {
             DrawCircle(ch[i].obj.posX, ch[i].obj.posY, ch[i].obj.raio, ch[i].obj.cor);
             DrawRectangle(ch[i].obj.posX - LARGURA_HEALTHBAR / 2, ch[i].obj.posY - ch[i].obj.raio - 10,
                           LARGURA_HEALTHBAR, ALTURA_HEALTHBAR, DARKGRAY);
-            DrawRectangle(ch[i].obj.posX - LARGURA_HEALTHBAR / 2, ch[i].obj.posY - ch[i].obj.raio - 10,
-                          LARGURA_HEALTHBAR * (ch[i].vida / ch[i].vida_max), ALTURA_HEALTHBAR, DARKGREEN);
+            if (!i)
+                DrawRectangle(ch[i].obj.posX - LARGURA_HEALTHBAR / 2, ch[i].obj.posY - ch[i].obj.raio - 10,
+                              LARGURA_HEALTHBAR * (ch[i].vida / ch[i].vida_max), ALTURA_HEALTHBAR, DARKGREEN);
+            else
+                DrawRectangle(ch[i].obj.posX - LARGURA_HEALTHBAR / 2, ch[i].obj.posY - ch[i].obj.raio - 10,
+                              LARGURA_HEALTHBAR * (ch[i].vida / ch[i].vida_max), ALTURA_HEALTHBAR, RED);
         }
     for (i = 0; i < MAX_TIROS; i++)
         if (tiro[i].obj.active)
             DrawCircle(tiro[i].obj.posX, tiro[i].obj.posY, tiro[i].obj.raio, tiro[i].obj.cor);
-    DrawText(TextFormat("SCORE: %d", jogador->score), 10, 10, 20, GREEN);
-    DrawText(TextFormat("BEST SCORE: %d - %s", recorde->score, recorde->nome), 10, 35, 20, GREEN);
-    DrawText(TextFormat("Jogador: %s", jogador->nome), 10, 60, 20, GREEN);
-    DrawText(TextFormat("ONDA: %d | VIVOS: %d | FALTAM NASCER: %d | PROX ONDA EM: %.0f", horda->onda, horda->vivos, horda->faltam_nascer, 3.0f - tempo->onda), 10, 85, 20, GREEN);
+    ////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    if (!horda->vivos && !horda->faltam_nascer)
+    {
+        DrawRectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, Fade(DARKGRAY, 0.90f));
+        tam_fonte = 100;
+        desenhaTextoCentralizado(TextFormat("%.0f", 3.0f - tempo->onda), tam_fonte, SCREEN_HEIGHT / 2 - tam_fonte / 2, WHITE, false, WHITE);
+        tam_fonte = 80;
+        desenhaTextoCentralizado(TextFormat("ONDA %d", horda->onda + 1), tam_fonte, SCREEN_HEIGHT / 2 - tam_fonte + 140, WHITE, false, WHITE);
+    }
+    else
+    {
+        tam_fonte = 30;
+        desenhaTextoCentralizado(TextFormat("%s | SCORE: %d", jogador->nome, jogador->score), tam_fonte, 20, WHITE, true, Fade(DARKGRAY, 0.80f));
+    }
+    if (jogador->score < 10)
+    {
+        tam_fonte = 20;
+        desenhaTextoCentralizado(TextFormat("MOVIMENTAR: WASD ou DIRECIONAIS | ATIRAR: LMB"), tam_fonte, SCREEN_HEIGHT - tam_fonte - 20, WHITE, true, Fade(DARKGRAY, 0.80f));
+    }
 }
-void desenhaFimdejogo(void)
+void desenhaFimdejogo(struct Jogador *jogador, struct Jogador *recorde, struct Horda *horda)
 {
-    DrawRectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, Fade(BLACK, 0.80f));
-    int tam_fonte = 100;
-    const char *texto = TextFormat("FIM DE JOGO");
+    int tam_fonte;
+    tam_fonte = 100;
+    DrawRectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, Fade(BLACK, 0.90f));
+    desenhaTextoCentralizado(TextFormat("FIM DE JOGO"), tam_fonte, SCREEN_HEIGHT / 2 - tam_fonte / 2, RED, false, WHITE);
+    tam_fonte = 30;
+    desenhaTextoCentralizado(TextFormat("MAIOR RECORDE: %s | SCORE: %d", recorde->nome, recorde->score), tam_fonte, SCREEN_HEIGHT - tam_fonte - 20, WHITE, false, WHITE);
+    tam_fonte = 20;
+    desenhaTextoCentralizado(TextFormat("PRESSIONE ESPACO PARA REINICIAR"), 20, SCREEN_HEIGHT / 2 - tam_fonte + 100, RED, false, WHITE);
+}
+void desenhaTextoCentralizado(const char *texto, int tam_fonte, int altura, Color cor, bool fundo, Color cor_fundo)
+{
     int tam_texto = MeasureText(texto, tam_fonte);
-    float x = SCREEN_WIDTH / 2 - tam_texto / 2;
-    float y = SCREEN_HEIGHT / 2 - tam_fonte / 2;
-    DrawText(TextFormat(texto), x, y, tam_fonte, RED);
+    if (fundo)
+        DrawRectangle(SCREEN_WIDTH / 2 - tam_texto / 2 - 20, altura - 10, tam_texto + 40, tam_fonte + 20, cor_fundo);
+    DrawText(texto, SCREEN_WIDTH / 2 - tam_texto / 2, altura, tam_fonte, cor);
 }
