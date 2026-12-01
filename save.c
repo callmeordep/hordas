@@ -24,16 +24,16 @@ void zerarVariaveis(struct Personagem *ch, struct Jogador *jogador, struct Tiro 
     int i;
     // JOGADOR
     jogador->score = 0;
-    ch[0].obj.raio = 10;
+    ch[0].obj.raio = RAIO_JOGADOR;
     ch[0].obj.posX = SCREEN_WIDTH / 2;
     ch[0].obj.posY = SCREEN_HEIGHT / 2;
-    ch[0].obj.speed = 250.0f;
-    ch[0].obj.boost = 250.0f;
-    ch[0].obj.cor = BLUE;
-    ch[0].obj.cor_dano = RED;
+    ch[0].obj.speed = SPEED_JOGADOR;
+    ch[0].obj.boost = BOOST_JOGADOR;
+    ch[0].obj.cor = COR_PADRAO_JOGADOR;
+    ch[0].obj.cor_dano = COR_DANO_JOGADOR;
     ch[0].obj.active = true;
-    ch[0].vida_max = ch[0].vida = 16;
-    ch[0].damage = 3;
+    ch[0].vida_max = ch[0].vida = VIDA_INICIAL_MAX_JOGADOR;
+    ch[0].damage = DANO_JOGADOR;
     // DESATIVANDO INIMIGOS
     for (i = 1; i < MAX_CHARS; i++)
         ch[i].obj.active = false;
@@ -44,9 +44,9 @@ void zerarVariaveis(struct Personagem *ch, struct Jogador *jogador, struct Tiro 
     horda->onda = 0;
     horda->faltam_nascer = 0;
     horda->vivos = 0;
+    horda->vida = 0;
     // ZERANDO TEMPO
     tempo->onda = 0;
     tempo->frame = 0;
     tempo->dano = 0;
 }
-

@@ -14,8 +14,8 @@ void atualizarTiro(struct Tiro *tiro, struct Personagem *ch, float delta)
                 tiro[i].obj.posY = ch[0].obj.posY;
                 tiro[i].obj.active = true;
                 tiro[i].obj.cor = BLACK;
-                tiro[i].obj.speed = 800.0f;
-                tiro[i].obj.raio = 4;
+                tiro[i].obj.speed = SPEED_TIRO;
+                tiro[i].obj.raio = RAIO_TIRO;
                 tiro[i].posX_target = mouse.x - ch[0].obj.posX;
                 tiro[i].posY_target = mouse.y - ch[0].obj.posY;
                 break;

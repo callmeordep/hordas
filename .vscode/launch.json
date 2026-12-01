@@ -8,10 +8,14 @@
       "preLaunchTask": "build raylib",
       "cwd": "${workspaceFolder}",
       "program": "${workspaceFolder}/hordas",
-"windows": { "program": "${workspaceFolder}/hordas.exe", "miDebuggerPath": "gdb.exe" },
-"linux":   { "miDebuggerPath": "/usr/bin/gdb" },
-      "MIMode": "gdb"
+      "MIMode": "gdb",
+      "windows": {
+        "program": "${workspaceFolder}/hordas.exe",
+        "miDebuggerPath": "C:/raylib/w64devkit/bin/gdb.exe"
+      },
+      "linux": {
+        "miDebuggerPath": "/usr/bin/gdb"
+      }
     }
   ]
-  
 }

@@ -37,7 +37,7 @@ int main(void)
             tempo.delta = GetFrameTime();
             if (IsKeyPressed(KEY_P))
                 estado = ESTADO_PAUSA;
-            atualizarOnda(&horda, &tempo);
+            atualizarOnda(&horda, &tempo, ch);
             atualizarJogador(ch, tempo.delta);
             nascerInimigos(ch, &horda, &tempo);
             colisaoInimigoJogador(ch, &jogador, &recorde, tiro, &horda, &tempo);

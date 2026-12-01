@@ -1,18 +1,25 @@
 #include "hordas.h"
 
-void atualizarOnda(struct Horda *horda, struct Tempo *tempo)
+void atualizarOnda(struct Horda *horda, struct Tempo *tempo, struct Personagem *ch)
 {
     if (!horda->faltam_nascer && !horda->vivos)
     {
         tempo->onda += tempo->delta;
-        if (tempo->onda >= 3.0f)
+        if (tempo->onda >= TEMPO_ESPERA_ONDA)
         {
             horda->onda++;
-            horda->faltam_nascer = 5 + horda->onda * 3;
-            horda->dano = 5 + horda->onda * 1.5;
-            horda->speed = 150.0f + horda->onda * 0.75f;
+            horda->vida = VIDA_MAX_INIMIGO + horda->onda * MULTIPLICADOR_VIDA_ONDA;
+            horda->faltam_nascer = QTD_INIMIGO_INICIAL + horda->onda * MULTIPLICADOR_QTD_INIMIGO;
+            horda->dano = DANO_INICIAL_ONDA + horda->onda * MULTIPLICADOR_DANO_ONDA;
+            horda->speed = SPEED_INICIAL_INIMIGO + horda->onda * MULTIPLICADOR_SPEED_ONDA;
+            if (horda->speed > SPEED_LIMITE_ONDA)
+                horda->speed = SPEED_LIMITE_ONDA;
             tempo->onda = 0;
-            printf("dano: %.1f, speed: %.1f", horda->dano, horda->speed);
+            if (horda->onda % 5 == 0 && horda->onda != 0)
+            {
+                ch[0].vida_max = VIDA_INICIAL_MAX_JOGADOR + horda->onda * MULTIPLICADOR_VIDA_JOGADOR;
+                ch[0].damage = DANO_JOGADOR + horda->onda * MULTIPLICADOR_DANO_JOGADOR;
+            }
         }
     }
 }
@@ -22,11 +29,10 @@ void aplicarDano(struct Personagem *ch, struct Tempo *tempo, EstadoJogo *estado,
     if (horda->danototal > 0)
     {
         tempo->dano += tempo->delta;
-        if (tempo->dano >= 0.75f)
+        if (tempo->dano >= TEMPO_ESPERA_DANO)
         {
             ch[0].vida -= horda->danototal;
             tempo->dano = 0;
-
             if (ch[0].vida <= 0)
             {
                 ch[0].obj.active = false;
@@ -44,7 +50,7 @@ void nascerInimigos(struct Personagem *ch, struct Horda *horda, struct Tempo *te
     tempo->frame += tempo->delta;
     if (horda->faltam_nascer > 0)
     {
-        if (tempo->frame >= 1.0f)
+        if (tempo->frame >= TEMPO_ESPERA_NASCER_INIMIGO)
         {
             for (i = 1; i < MAX_CHARS; i++)
             {
@@ -99,10 +105,10 @@ void nascerInimigos(struct Personagem *ch, struct Horda *horda, struct Tempo *te
                     }
                     // ATRIBUICAO DE CARACTERISTICAS GLOBAIS DE INIMIGOS
                     ch[i].damage = horda->dano;
-                    ch[i].vida_max = ch[i].vida = 6;
+                    ch[i].vida_max = ch[i].vida = horda->vida;
                     ch[i].obj.speed = horda->speed;
                     ch[i].obj.active = true;
-                    ch[i].obj.cor_dano = BLACK;
+                    ch[i].obj.cor_dano = COR_DANO_INIMIGO;
                     break;
                 }
             }
@@ -129,9 +135,8 @@ void colisaoInimigoJogador(struct Personagem *ch, struct Jogador *jogador, struc
         {
             horda->danototal += ch[i].damage;
             ch[i].obj.cor = ch[i].obj.cor_dano;
-            ch[0].obj.cor = RED;
+            ch[0].obj.cor = COR_DANO_JOGADOR;
         }
-
         if (direcao > 0)
         {
             distX /= direcao;
@@ -161,6 +166,10 @@ void colisaoInimigoJogador(struct Personagem *ch, struct Jogador *jogador, struc
                         ch[i].obj.active = false;
                         jogador->score++;
                         horda->vivos--;
+                        if (ch[0].vida + VIDA_INICIAL_MAX_JOGADOR * MULTIPLICADOR_CURA_JOGADOR > ch[0].vida_max)
+                            ch[0].vida = ch[0].vida_max;
+                        else
+                            ch[0].vida += VIDA_INICIAL_MAX_JOGADOR * MULTIPLICADOR_CURA_JOGADOR;
                         if (jogador->score > recorde->score)
                         {
                             recorde->score = jogador->score;

@@ -35,7 +35,7 @@ void atualizarJogador(struct Personagem *ch, float delta)
     // ---- VARIAVEIS MAIN Personagem ----
     float direcao, sobreposicao, distX, distY;
     int i;
-    ch[0].obj.cor = BLUE;
+    ch[0].obj.cor = COR_PADRAO_JOGADOR;
     ch[0].dx = ch[0].dy = 0;
     // RECEBE A DIRECAO E ATUALIZA A POSICAO
     if (IsKeyDown(KEY_W) || IsKeyDown(KEY_UP))
@@ -93,5 +93,3 @@ void atualizarJogador(struct Personagem *ch, float delta)
     if (ch[0].obj.posY > SCREEN_HEIGHT - ch[0].obj.raio)
         ch[0].obj.posY = SCREEN_HEIGHT - ch[0].obj.raio;
 }
-
-

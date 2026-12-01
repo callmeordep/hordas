@@ -1,18 +1,10 @@
 #ifndef HORDAS_H
 #define HORDAS_H
-
+#include "constantes.h"
 #include <raylib.h>
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
-#define MAX_TIROS 50                                                           
-#define MAX_CHARS 50
-#define SCREEN_WIDTH 1280
-#define SCREEN_HEIGHT 720
-#define LARGURA_HEALTHBAR 30
-#define ALTURA_HEALTHBAR 6
-#define FPSTARGET 60
-#define MARGEM_CONTATO 3.0f
 typedef enum
 {
     ESTADO_DIGITANDO_NOME,
@@ -29,7 +21,7 @@ struct Jogador
 struct Horda
 {
     int onda, vivos, faltam_nascer;
-    float speed, dano, danototal;
+    float speed, dano, danototal, vida;
 };
 struct Objeto
 {
@@ -62,11 +54,10 @@ void colisaoInimigoJogador(struct Personagem *ch, struct Jogador *jogador, struc
 void colisaoInimigoInimigo(struct Personagem *ch);
 void aplicarDano(struct Personagem *ch, struct Tempo *tempo, EstadoJogo *estado, struct Horda *horda);
 void atualizarTiro(struct Tiro *tiro, struct Personagem *ch, float delta);
-void atualizarOnda(struct Horda *horda, struct Tempo *tempo);
+void atualizarOnda(struct Horda *horda, struct Tempo *tempo, struct Personagem *ch);
 void desenhaTelainicio(struct Jogador *jogador);
 void desenhaJogo(struct Jogador *jogador, struct Jogador *recorde, struct Personagem *ch, struct Tiro *tiro, struct Horda *horda, struct Tempo *tempo);
 void desenhaPausa(void);
 void desenhaFimdejogo(void);
-
 
 #endif
