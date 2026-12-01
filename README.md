@@ -80,7 +80,6 @@ O objetivo é desenvolver um jogo inspirado em títulos como Vampire Survivors, 
 
 Exemplo de compilação no Linux:
 
-```bash
 gcc hordas.c jogador.c inimigo.c render.c save.c -o hordas -lraylib -lm -lGL -lpthread -ldl -lrt -lX11
 
 Exemplo de compilação no Windows (w64devkit, que acompanha a raylib):
