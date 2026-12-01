@@ -28,12 +28,14 @@ void zerarVariaveis(struct Personagem *ch, struct Jogador *jogador, struct Tiro 
     ch[0].obj.posX = SCREEN_WIDTH / 2;
     ch[0].obj.posY = SCREEN_HEIGHT / 2;
     ch[0].obj.speed = SPEED_JOGADOR;
+
     ch[0].obj.boost = BOOST_JOGADOR;
-    ch[0].obj.cor = COR_PADRAO_JOGADOR;
+    ch[0].obj.origcolor = COR_PADRAO_JOGADOR;
     ch[0].obj.cor_dano = COR_DANO_JOGADOR;
     ch[0].obj.active = true;
     ch[0].vida_max = ch[0].vida = VIDA_INICIAL_MAX_JOGADOR;
     ch[0].damage = DANO_JOGADOR;
+
     // DESATIVANDO INIMIGOS
     for (i = 1; i < MAX_CHARS; i++)
         ch[i].obj.active = false;

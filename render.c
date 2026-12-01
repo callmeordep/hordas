@@ -16,10 +16,15 @@ void desenhaJogo(struct Jogador *jogador, struct Jogador *recorde, struct Person
 {
     int i;
     int tam_fonte;
+    Color cor_personagem;
     for (i = 0; i < MAX_CHARS; i++)
         if (ch[i].obj.active)
         {
-            DrawCircle(ch[i].obj.posX, ch[i].obj.posY, ch[i].obj.raio, ch[i].obj.cor);
+            if (ch[i].flash_dano > 0)
+                cor_personagem = ch[i].obj.cor_dano;
+            else
+                cor_personagem = ch[i].obj.origcolor;
+            DrawCircle(ch[i].obj.posX, ch[i].obj.posY, ch[i].obj.raio, cor_personagem);
             DrawRectangle(ch[i].obj.posX - LARGURA_HEALTHBAR / 2, ch[i].obj.posY - ch[i].obj.raio - 10,
                           LARGURA_HEALTHBAR, ALTURA_HEALTHBAR, DARKGRAY);
             if (!i)
@@ -54,6 +59,7 @@ void desenhaJogo(struct Jogador *jogador, struct Jogador *recorde, struct Person
 }
 void desenhaFimdejogo(struct Jogador *jogador, struct Jogador *recorde, struct Horda *horda)
 {
+
     int tam_fonte;
     tam_fonte = 100;
     DrawRectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, Fade(BLACK, 0.90f));

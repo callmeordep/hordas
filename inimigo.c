@@ -32,6 +32,7 @@ void aplicarDano(struct Personagem *ch, struct Tempo *tempo, EstadoJogo *estado,
         if (tempo->dano >= TEMPO_ESPERA_DANO)
         {
             ch[0].vida -= horda->danototal;
+            ch[0].flash_dano = TEMPO_FLASH_DANO;
             tempo->dano = 0;
             if (ch[0].vida <= 0)
             {
@@ -108,6 +109,7 @@ void nascerInimigos(struct Personagem *ch, struct Horda *horda, struct Tempo *te
                     ch[i].vida_max = ch[i].vida = horda->vida;
                     ch[i].obj.speed = horda->speed;
                     ch[i].obj.active = true;
+                    ch[i].flash_dano = 0;
                     ch[i].obj.cor_dano = COR_DANO_INIMIGO;
                     break;
                 }
@@ -126,17 +128,12 @@ void colisaoInimigoJogador(struct Personagem *ch, struct Jogador *jogador, struc
     {
         if (!ch[i].obj.active)
             continue;
-
-        ch[i].obj.cor = ch[i].obj.origcolor;
+        fmaxf(0, ch[i].flash_dano -= tempo->delta);
         distX = ch[0].obj.posX - ch[i].obj.posX;
         distY = ch[0].obj.posY - ch[i].obj.posY;
         direcao = sqrt(distX * distX + distY * distY);
         if (direcao < ch[0].obj.raio + ch[i].obj.raio + MARGEM_CONTATO)
-        {
             horda->danototal += ch[i].damage;
-            ch[i].obj.cor = ch[i].obj.cor_dano;
-            ch[0].obj.cor = COR_DANO_JOGADOR;
-        }
         if (direcao > 0)
         {
             distX /= direcao;
@@ -158,9 +155,8 @@ void colisaoInimigoJogador(struct Personagem *ch, struct Jogador *jogador, struc
                 if (direcao <= tiro[j].obj.raio + ch[i].obj.raio)
                 {
                     tiro[j].obj.active = false;
-                    ch[i].obj.cor = ch[i].obj.cor_dano;
                     ch[i].vida -= ch[0].damage;
-
+                    ch[i].flash_dano = TEMPO_FLASH_DANO;
                     if (ch[i].vida <= 0)
                     {
                         ch[i].obj.active = false;

@@ -34,6 +34,7 @@ struct Personagem
     struct Objeto obj;
     float vida, vida_max, damage;
     float dx, dy;
+    float flash_dano;
 };
 struct Tiro
 {
@@ -48,7 +49,7 @@ void digitarNome(struct Jogador *jogador, EstadoJogo *estado);
 void verificarRecorde(struct Jogador *recorde, FILE *arquivo);
 void salvarJogo(struct Jogador *jogador, struct Horda *horda, FILE *arquivo);
 void zerarVariaveis(struct Personagem *ch, struct Jogador *jogador, struct Tiro *tiro, struct Horda *horda, struct Tempo *tempo);
-void atualizarJogador(struct Personagem *ch, float delta);
+void atualizarJogador(struct Personagem *ch, struct Tempo *tempo);
 void nascerInimigos(struct Personagem *ch, struct Horda *horda, struct Tempo *tempo);
 void colisaoInimigoJogador(struct Personagem *ch, struct Jogador *jogador, struct Jogador *recorde, struct Tiro *tiro, struct Horda *horda, struct Tempo *tempo);
 void colisaoInimigoInimigo(struct Personagem *ch);

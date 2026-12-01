@@ -30,12 +30,12 @@ void digitarNome(struct Jogador *jogador, EstadoJogo *estado)
         }
     }
 }
-void atualizarJogador(struct Personagem *ch, float delta)
+void atualizarJogador(struct Personagem *ch, struct Tempo *tempo)
 {
     // ---- VARIAVEIS MAIN Personagem ----
     float direcao, sobreposicao, distX, distY;
     int i;
-    ch[0].obj.cor = COR_PADRAO_JOGADOR;
+    fmaxf(0,ch[0].flash_dano -= tempo->delta);
     ch[0].dx = ch[0].dy = 0;
     // RECEBE A DIRECAO E ATUALIZA A POSICAO
     if (IsKeyDown(KEY_W) || IsKeyDown(KEY_UP))
@@ -56,13 +56,13 @@ void atualizarJogador(struct Personagem *ch, float delta)
     }
     if (IsKeyDown(KEY_LEFT_SHIFT))
     {
-        ch[0].obj.posX += ch[0].dx * (ch[0].obj.speed + ch[0].obj.boost) * delta;
-        ch[0].obj.posY += ch[0].dy * (ch[0].obj.speed + ch[0].obj.boost) * delta;
+        ch[0].obj.posX += ch[0].dx * (ch[0].obj.speed + ch[0].obj.boost) * tempo->delta;
+        ch[0].obj.posY += ch[0].dy * (ch[0].obj.speed + ch[0].obj.boost) * tempo->delta;
     }
     else
     {
-        ch[0].obj.posX += ch[0].dx * ch[0].obj.speed * delta;
-        ch[0].obj.posY += ch[0].dy * ch[0].obj.speed * delta;
+        ch[0].obj.posX += ch[0].dx * ch[0].obj.speed * tempo->delta;
+        ch[0].obj.posY += ch[0].dy * ch[0].obj.speed * tempo->delta;
     }
     // VERIFICA SE HAVERA COLISAO E REPOSICIONA
     for (i = 1; i < MAX_CHARS; i++)

@@ -39,7 +39,7 @@ int main(void)
             if (IsKeyPressed(KEY_P))
                 estado = ESTADO_PAUSA;
             atualizarOnda(&horda, &tempo, ch);
-            atualizarJogador(ch, tempo.delta);
+            atualizarJogador(ch, &tempo);
             nascerInimigos(ch, &horda, &tempo);
             colisaoInimigoJogador(ch, &jogador, &recorde, tiro, &horda, &tempo);
             colisaoInimigoInimigo(ch);
