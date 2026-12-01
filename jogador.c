@@ -35,7 +35,7 @@ void atualizarJogador(struct Personagem *ch, struct Tempo *tempo)
     // ---- VARIAVEIS MAIN Personagem ----
     float direcao, sobreposicao, distX, distY;
     int i;
-    fmaxf(0, ch[0].flash_dano -= tempo->delta);
+    ch[0].flash_dano = fmaxf(0, ch[0].flash_dano - tempo->delta);
     ch[0].dx = ch[0].dy = 0;
     // RECEBE A DIRECAO E ATUALIZA A POSICAO
     if (IsKeyDown(KEY_W) || IsKeyDown(KEY_UP))

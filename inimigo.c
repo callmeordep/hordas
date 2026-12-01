@@ -48,6 +48,7 @@ void aplicarDano(struct Personagem *ch, struct Tempo *tempo, EstadoJogo *estado,
 void nascerInimigos(struct Personagem *ch, struct Horda *horda, struct Tempo *tempo)
 {
     int sort, i;
+    TipoInimigo tipo;
     tempo->frame += tempo->delta;
     if (horda->faltam_nascer > 0)
     {
@@ -59,58 +60,62 @@ void nascerInimigos(struct Personagem *ch, struct Horda *horda, struct Tempo *te
                 {
                     horda->vivos++;
                     horda->faltam_nascer--;
-                    ch[i].obj.raio = 10;
                     // LOGICA PRA ESCOLHER O LADO QUE SERA O SPAWN
-                    sort = GetRandomValue(0, 3);
+                    sort = GetRandomValue(1, 4);
                     switch (sort)
                     {
-                    case 0:
+                    case 1:
                         ch[i].obj.posX = 0;
                         ch[i].obj.posY = GetRandomValue(0, SCREEN_HEIGHT);
                         break;
-                    case 1:
+                    case 2:
                         ch[i].obj.posX = SCREEN_WIDTH;
                         ch[i].obj.posY = GetRandomValue(0, SCREEN_HEIGHT);
                         break;
-                    case 2:
+                    case 3:
                         ch[i].obj.posY = 0;
                         ch[i].obj.posX = GetRandomValue(0, SCREEN_WIDTH);
                         break;
-                    case 3:
+                    case 4:
                         ch[i].obj.posY = SCREEN_HEIGHT;
                         ch[i].obj.posX = GetRandomValue(0, SCREEN_WIDTH);
                         break;
                     }
-                    // ATRIBUICAO DE CORES
-                    sort = GetRandomValue(0, 5);
-                    switch (sort)
+                    // ATRIBUICAO DO TIPO DE INIMIGO
+                    sort = GetRandomValue(0, 99);
+                    if (sort <= SORTE_INIMIGO_COMUM)
                     {
-                    case 0:
-                        ch[i].obj.origcolor = YELLOW;
-                        break;
-                    case 1:
-                        ch[i].obj.origcolor = PURPLE;
-                        break;
-                    case 2:
+                        ch[i].tipo = INIMIGO_COMUM;
                         ch[i].obj.origcolor = BROWN;
-                        break;
-                    case 3:
-                        ch[i].obj.origcolor = PINK;
-                        break;
-                    case 4:
-                        ch[i].obj.origcolor = GOLD;
-                        break;
-                    case 5:
-                        ch[i].obj.origcolor = BEIGE;
-                        break;
+                    }
+                    else if (sort <= SORTE_INIMIGO_RAPIDO)
+                    {
+                        ch[i].tipo = INIMIGO_RAPIDO;
+                        ch[i].obj.origcolor = ORANGE;
+                    }
+                    else if (sort <= SORTE_INIMIGO_TANQUE)
+                    {
+                        ch[i].tipo = INIMIGO_TANQUE;
+                        ch[i].obj.origcolor = MAGENTA;
                     }
                     // ATRIBUICAO DE CARACTERISTICAS GLOBAIS DE INIMIGOS
                     ch[i].damage = horda->dano;
-                    ch[i].vida_max = ch[i].vida = horda->vida;
-                    ch[i].obj.speed = horda->speed;
+                    ch[i].obj.raio = RAIO_INIMIGO;
                     ch[i].obj.active = true;
                     ch[i].flash_dano = 0;
                     ch[i].obj.cor_dano = COR_DANO_INIMIGO;
+                    ch[i].vida_max = ch[i].vida = horda->vida;
+                    ch[i].obj.speed = horda->speed;
+                    if (ch[i].tipo == INIMIGO_TANQUE)
+                    {
+                        ch[i].vida_max = ch[i].vida = horda->vida * MULTIPLICADOR_VIDA_TANQUE;
+                        ch[i].obj.raio = RAIO_INIMIGO * MULTIPLICADOR_TAMANHO_TANQUE;
+                    }
+                    if (ch[i].tipo == INIMIGO_RAPIDO)
+                    {
+                        ch[i].obj.speed = horda->speed * MULTIPLICADOR_SPEED_RAPIDO;
+                        ch[i].obj.raio *= MULTIPLICADOR_TAMANHO_RAPIDO;
+                    }
                     break;
                 }
             }
@@ -128,7 +133,7 @@ void colisaoInimigoJogador(struct Personagem *ch, struct Jogador *jogador, struc
     {
         if (!ch[i].obj.active)
             continue;
-        fmaxf(0, ch[i].flash_dano -= tempo->delta);
+        ch[i].flash_dano = fmaxf(0, ch[i].flash_dano - tempo->delta);
         distX = ch[0].obj.posX - ch[i].obj.posX;
         distY = ch[0].obj.posY - ch[i].obj.posY;
         direcao = sqrt(distX * distX + distY * distY);

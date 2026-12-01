@@ -13,6 +13,13 @@ typedef enum
     ESTADO_PAUSA,
     ESTADO_FIM_DE_JOGO
 } EstadoJogo;
+typedef enum
+{
+    INIMIGO_COMUM,
+    INIMIGO_RAPIDO,
+    INIMIGO_TANQUE
+
+} TipoInimigo;
 struct Jogador
 {
     char nome[16];
@@ -31,6 +38,7 @@ struct Objeto
 };
 struct Personagem
 {
+    TipoInimigo tipo;
     struct Objeto obj;
     float vida, vida_max, damage;
     float dx, dy;
