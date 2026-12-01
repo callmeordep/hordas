@@ -1,0 +1,72 @@
+#ifndef HORDAS_H
+#define HORDAS_H
+
+#include <raylib.h>
+#include <math.h>
+#include <stdio.h>
+#include <string.h>
+#define MAX_TIROS 50                                                           
+#define MAX_CHARS 50
+#define SCREEN_WIDTH 1280
+#define SCREEN_HEIGHT 720
+#define LARGURA_HEALTHBAR 30
+#define ALTURA_HEALTHBAR 6
+#define FPSTARGET 60
+#define MARGEM_CONTATO 3.0f
+typedef enum
+{
+    ESTADO_DIGITANDO_NOME,
+    ESTADO_INICIAR,
+    ESTADO_JOGANDO,
+    ESTADO_PAUSA,
+    ESTADO_FIM_DE_JOGO
+} EstadoJogo;
+struct Jogador
+{
+    char nome[16];
+    int score;
+};
+struct Horda
+{
+    int onda, vivos, faltam_nascer;
+    float speed, dano, danototal;
+};
+struct Objeto
+{
+    float raio, speed, posX, posY, boost;
+    Color cor, cor_dano, origcolor;
+    bool active;
+};
+struct Personagem
+{
+    struct Objeto obj;
+    float vida, vida_max, damage;
+    float dx, dy;
+};
+struct Tiro
+{
+    struct Objeto obj;
+    float posX_target, posY_target;
+};
+struct Tempo
+{
+    float dano, onda, frame, delta;
+};
+void digitarNome(struct Jogador *jogador, EstadoJogo *estado);
+void verificarRecorde(struct Jogador *recorde, FILE *arquivo);
+void salvarJogo(struct Jogador *jogador, struct Horda *horda, FILE *arquivo);
+void zerarVariaveis(struct Personagem *ch, struct Jogador *jogador, struct Tiro *tiro, struct Horda *horda, struct Tempo *tempo);
+void atualizarJogador(struct Personagem *ch, float delta);
+void nascerInimigos(struct Personagem *ch, struct Horda *horda, struct Tempo *tempo);
+void colisaoInimigoJogador(struct Personagem *ch, struct Jogador *jogador, struct Jogador *recorde, struct Tiro *tiro, struct Horda *horda, struct Tempo *tempo);
+void colisaoInimigoInimigo(struct Personagem *ch);
+void aplicarDano(struct Personagem *ch, struct Tempo *tempo, EstadoJogo *estado, struct Horda *horda);
+void atualizarTiro(struct Tiro *tiro, struct Personagem *ch, float delta);
+void atualizarOnda(struct Horda *horda, struct Tempo *tempo);
+void desenhaTelainicio(struct Jogador *jogador);
+void desenhaJogo(struct Jogador *jogador, struct Jogador *recorde, struct Personagem *ch, struct Tiro *tiro, struct Horda *horda, struct Tempo *tempo);
+void desenhaPausa(void);
+void desenhaFimdejogo(void);
+
+
+#endif

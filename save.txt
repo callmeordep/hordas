@@ -42,3 +42,5 @@ user: SDASA | score: 2 | onda: 1
 user: PEDROOO | score: 8 | onda: 2
 user:  | score: 256 | onda: 1073741928
 user:  | score: 256 | onda: 1073741928
+user: PEDROOO | score: 1 | onda: 1
+user: PEDRO | score: 7 | onda: 1
