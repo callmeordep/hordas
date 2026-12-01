@@ -2,24 +2,26 @@
 
 void desenhaTelainicio(struct Jogador *jogador)
 {
-    BeginDrawing();
-    ClearBackground(RAYWHITE);
-    DrawText(TextFormat("DIGITE SEU NOME: %s", jogador->nome), SCREEN_WIDTH / 2 - 200, SCREEN_HEIGHT / 2 - 20, 30, RED);
-    EndDrawing();
+    int tam_fonte = 45;
+    const char *texto = TextFormat("DIGITE SEU NOME: %s", jogador->nome);
+    int tam_texto = MeasureText(texto, tam_fonte);
+    float x = SCREEN_WIDTH / 2 - tam_texto / 2;
+    float y = SCREEN_HEIGHT / 2 - tam_fonte / 2;
+    DrawText(TextFormat(texto), x, y, tam_fonte, BLACK);
 }
 void desenhaPausa(void)
 {
-    BeginDrawing();
-    ClearBackground(RAYWHITE);
-    DrawText(TextFormat("PAUSA"), SCREEN_WIDTH / 2 - 100, SCREEN_HEIGHT / 2 - 20, 60, YELLOW);
-    EndDrawing();
+    DrawRectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, Fade(DARKGRAY, 0.65f));
+    int tam_fonte = 100;
+    const char *texto = TextFormat("PAUSA");
+    int tam_texto = MeasureText(texto, tam_fonte);
+    float x = SCREEN_WIDTH / 2 - tam_texto / 2;
+    float y = SCREEN_HEIGHT / 2 - tam_fonte / 2;
+    DrawText(TextFormat(texto), x, y, tam_fonte, YELLOW);
 }
 void desenhaJogo(struct Jogador *jogador, struct Jogador *recorde, struct Personagem *ch, struct Tiro *tiro, struct Horda *horda, struct Tempo *tempo)
 {
     int i;
-
-    BeginDrawing();
-    ClearBackground(RAYWHITE);
     for (i = 0; i < MAX_CHARS; i++)
         if (ch[i].obj.active)
         {
@@ -36,13 +38,14 @@ void desenhaJogo(struct Jogador *jogador, struct Jogador *recorde, struct Person
     DrawText(TextFormat("BEST SCORE: %d - %s", recorde->score, recorde->nome), 10, 35, 20, GREEN);
     DrawText(TextFormat("Jogador: %s", jogador->nome), 10, 60, 20, GREEN);
     DrawText(TextFormat("ONDA: %d | VIVOS: %d | FALTAM NASCER: %d | PROX ONDA EM: %.0f", horda->onda, horda->vivos, horda->faltam_nascer, 3.0f - tempo->onda), 10, 85, 20, GREEN);
-
-    EndDrawing();
 }
 void desenhaFimdejogo(void)
 {
-    BeginDrawing();
-    ClearBackground(RAYWHITE);
-    DrawText(TextFormat("FIM DE JOGO"), SCREEN_WIDTH / 2 - 200, SCREEN_HEIGHT / 2 - 20, 60, RED);
-    EndDrawing();
+    DrawRectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, Fade(BLACK, 0.80f));
+    int tam_fonte = 100;
+    const char *texto = TextFormat("FIM DE JOGO");
+    int tam_texto = MeasureText(texto, tam_fonte);
+    float x = SCREEN_WIDTH / 2 - tam_texto / 2;
+    float y = SCREEN_HEIGHT / 2 - tam_fonte / 2;
+    DrawText(TextFormat(texto), x, y, tam_fonte, RED);
 }

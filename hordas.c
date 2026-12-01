@@ -21,7 +21,8 @@ int main(void)
 
     while (!WindowShouldClose())
     {
-        // ========= UPDATE DE VARIAVEIS ============ //
+        BeginDrawing();
+        ClearBackground(RAYWHITE);
         switch (estado)
         {
         case ESTADO_DIGITANDO_NOME:
@@ -49,9 +50,11 @@ int main(void)
         case ESTADO_PAUSA:
             if (IsKeyPressed(KEY_P))
                 estado = ESTADO_JOGANDO;
+            desenhaJogo(&jogador, &recorde, ch, tiro, &horda, &tempo);
             desenhaPausa();
             break;
         case ESTADO_FIM_DE_JOGO:
+            desenhaJogo(&jogador, &recorde, ch, tiro, &horda, &tempo);
             desenhaFimdejogo();
             if (IsKeyDown(KEY_SPACE))
             {
@@ -61,6 +64,7 @@ int main(void)
             }
             break;
         }
+        EndDrawing();
     }
     CloseWindow();
     salvarJogo(&jogador, &horda, arquivo);
