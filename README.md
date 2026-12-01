@@ -65,7 +65,7 @@ O objetivo é desenvolver um jogo inspirado em títulos como Vampire Survivors, 
 ### Técnico
 - [x] Movimento baseado em delta time (independente do FPS)
 - [x] Código organizado em funções por responsabilidade
-- [ ] Separação em múltiplos arquivos (`.h` e `.c`)
+- [x] Separação em múltiplos arquivos (`.h` e `.c`)
 
 ### Polimento (planejado)
 - [ ] Sprites no lugar dos círculos
@@ -78,26 +78,32 @@ O objetivo é desenvolver um jogo inspirado em títulos como Vampire Survivors, 
 
 É necessário ter um compilador C e a biblioteca raylib instalados e configurados.
 
+Exemplo de compilação no Linux:
+
+```bash
+gcc hordas.c jogador.c inimigo.c render.c save.c -o hordas -lraylib -lm -lGL -lpthread -ldl -lrt -lX11
+
 Exemplo de compilação no Windows (w64devkit, que acompanha a raylib):
+Bash
 
-```
-gcc hordas.c -o hordas.exe -lraylib -lopengl32 -lgdi32 -lwinmm
-```
+gcc hordas.c jogador.c inimigo.c render.c save.c -o hordas.exe -lraylib -lopengl32 -lgdi32 -lwinmm
 
-Dependendo da instalação, pode ser necessário indicar os caminhos da raylib com `-I` (headers) e `-L` (bibliotecas).
+Dependendo da instalação, pode ser necessário indicar os caminhos da raylib com -I (headers) e -L (bibliotecas).
+Controles
 
-## Controles
+    WASD / setas: mover
 
-- **WASD / setas:** mover
-- **Shift:** correr
-- **Botão esquerdo do mouse:** atirar
-- **P:** pausar / continuar
-- **Espaço:** reiniciar após o fim de jogo
+    Shift: correr
 
-## Status
+    Botão esquerdo do mouse: atirar
+
+    P: pausar / continuar
+
+    Espaço: reiniciar após o fim de jogo
+
+Status
 
 Em desenvolvimento.
-
-## Autor
+Autor
 
 Pedro Lucas
