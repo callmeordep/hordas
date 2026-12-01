@@ -10,6 +10,14 @@
 #define ALTURA_HEALTHBAR 6
 #define FPSTARGET 60
 #define MARGEM_CONTATO 3.0f
+typedef enum
+{
+    ESTADO_DIGITANDO_NOME,
+    ESTADO_INICIAR,
+    ESTADO_JOGANDO,
+    ESTADO_PAUSA,
+    ESTADO_FIM_DE_JOGO
+} EstadoJogo;
 struct Jogador
 {
     char nome[16];
@@ -37,120 +45,127 @@ struct Tiro
     struct Objeto obj;
     float posX_target, posY_target;
 };
-struct Time
+struct Tempo
 {
     float dano, onda, frame, delta;
 };
-void digitarNome(struct Jogador *jogador, bool *nome, bool *iniciar);
-void salvarJogo(struct Jogador *jogador, struct Jogador *recorde, struct Horda *horda, bool *iniciar, FILE *arquivo);
-void zerarVariaveis(struct Personagem *ch, struct Jogador *jogador, struct Tiro *tiro, struct Horda *horda, struct Time *tempo);
+void digitarNome(struct Jogador *jogador, EstadoJogo *estado);
+void verificarRecorde(struct Jogador *recorde, FILE *arquivo);
+void salvarJogo(struct Jogador *jogador, struct Horda *horda, FILE *arquivo);
+void zerarVariaveis(struct Personagem *ch, struct Jogador *jogador, struct Tiro *tiro, struct Horda *horda, struct Tempo *tempo);
 void atualizarJogador(struct Personagem *ch, float delta);
-void nascerInimigos(struct Personagem *ch, struct Horda *horda, struct Time *tempo);
-void colisaoInimigoJogador(struct Personagem *ch, struct Jogador *jogador, struct Jogador *recorde, struct Tiro *tiro, struct Horda *horda, struct Time *tempo);
+void nascerInimigos(struct Personagem *ch, struct Horda *horda, struct Tempo *tempo);
+void colisaoInimigoJogador(struct Personagem *ch, struct Jogador *jogador, struct Jogador *recorde, struct Tiro *tiro, struct Horda *horda, struct Tempo *tempo);
 void colisaoInimigoInimigo(struct Personagem *ch);
-void aplicarDano(struct Personagem *ch, struct Time *tempo, bool *fimdejogo, struct Horda *horda);
+void aplicarDano(struct Personagem *ch, struct Tempo *tempo, EstadoJogo *estado, struct Horda *horda);
 void atualizarTiro(struct Tiro *tiro, struct Personagem *ch, float delta);
-void atualizarOnda(struct Horda *horda, struct Time *tempo);
-void desenhaJogo(struct Jogador *jogador, struct Jogador *recorde, struct Personagem *ch, struct Tiro *tiro, struct Horda *horda, struct Time *tempo);
-void desenhaFimdejogo(void);
+void atualizarOnda(struct Horda *horda, struct Tempo *tempo);
 void desenhaTelainicio(struct Jogador *jogador);
+void desenhaJogo(struct Jogador *jogador, struct Jogador *recorde, struct Personagem *ch, struct Tiro *tiro, struct Horda *horda, struct Tempo *tempo);
+void desenhaPausa(void);
+void desenhaFimdejogo(void);
 int main(void)
 {
-    bool fimdejogo, iniciar, temnome;
+    EstadoJogo estado;
     struct Personagem ch[MAX_CHARS];
     struct Tiro tiro[MAX_TIROS];
     struct Jogador jogador, recorde;
     struct Horda horda;
-    struct Time tempo;
+    struct Tempo tempo;
     jogador.nome[0] = '\0';
-    fimdejogo = iniciar = temnome = false;
+    jogador.score = 0;
     FILE *arquivo = fopen("save.txt", "a+");
     if (arquivo == NULL)
     {
         printf("Erro ao abrir o arquivo\n");
         return 1;
     }
+    estado = ESTADO_DIGITANDO_NOME;
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "HORDAS");
     SetTargetFPS(FPSTARGET);
 
     while (!WindowShouldClose())
     {
         // ========= UPDATE DE VARIAVEIS ============ //
-        tempo.delta = GetFrameTime();
-        digitarNome(&jogador, &temnome, &iniciar);
-        if (temnome)
+        switch (estado)
         {
-            if ((IsKeyDown(KEY_SPACE) && fimdejogo) || iniciar)
-            {
-                salvarJogo(&jogador, &recorde, &horda, &iniciar, arquivo);
-                zerarVariaveis(ch, &jogador, tiro, &horda, &tempo);
-                fimdejogo = false;
-            }
-            if (!fimdejogo)
-            {
-                atualizarOnda(&horda, &tempo);
-                atualizarJogador(ch, tempo.delta);
-                nascerInimigos(ch, &horda, &tempo);
-                colisaoInimigoJogador(ch, &jogador, &recorde, tiro, &horda, &tempo);
-                colisaoInimigoInimigo(ch);
-                aplicarDano(ch, &tempo, &fimdejogo, &horda);
-                atualizarTiro(tiro, ch, tempo.delta);
-            }
-        }
-        // ============ MUDANCAS NA TELA ============= //
-        if (!temnome)
+        case ESTADO_DIGITANDO_NOME:
+            digitarNome(&jogador, &estado);
             desenhaTelainicio(&jogador);
-        else
-        {
-            if (!fimdejogo)
-                desenhaJogo(&jogador, &recorde, ch, tiro, &horda, &tempo);
-            else
-                desenhaFimdejogo();
+            break;
+        case ESTADO_INICIAR:
+            verificarRecorde(&recorde, arquivo);
+            zerarVariaveis(ch, &jogador, tiro, &horda, &tempo);
+            estado = ESTADO_JOGANDO;
+            break;
+        case ESTADO_JOGANDO:
+            tempo.delta = GetFrameTime();
+            if (IsKeyPressed(KEY_P))
+                estado = ESTADO_PAUSA;
+            atualizarOnda(&horda, &tempo);
+            atualizarJogador(ch, tempo.delta);
+            nascerInimigos(ch, &horda, &tempo);
+            colisaoInimigoJogador(ch, &jogador, &recorde, tiro, &horda, &tempo);
+            colisaoInimigoInimigo(ch);
+            aplicarDano(ch, &tempo, &estado, &horda);
+            atualizarTiro(tiro, ch, tempo.delta);
+            desenhaJogo(&jogador, &recorde, ch, tiro, &horda, &tempo);
+            break;
+        case ESTADO_PAUSA:
+            if (IsKeyPressed(KEY_P))
+                estado = ESTADO_JOGANDO;
+            desenhaPausa();
+            break;
+        case ESTADO_FIM_DE_JOGO:
+            desenhaFimdejogo();
+            if (IsKeyDown(KEY_SPACE))
+            {
+                salvarJogo(&jogador, &horda, arquivo);
+                zerarVariaveis(ch, &jogador, tiro, &horda, &tempo);
+                estado = ESTADO_INICIAR;
+                break;
+            }
+            break;
         }
     }
-    // =========================================== //
     CloseWindow();
-    salvarJogo(&jogador, &recorde, &horda, &iniciar, arquivo);
+    salvarJogo(&jogador, &horda, arquivo);
     fclose(arquivo);
     return 0;
 }
 
-void digitarNome(struct Jogador *jogador, bool *nome, bool *iniciar)
+void digitarNome(struct Jogador *jogador, EstadoJogo *estado)
 {
     int letras, i;
     letras = strlen(jogador->nome);
-    if (!*nome)
+    if (IsKeyPressed(KEY_BACKSPACE))
     {
-        if (IsKeyPressed(KEY_BACKSPACE))
+        if (letras > 0)
         {
-            if (letras > 0)
-            {
-                jogador->nome[letras - 1] = '\0';
-                letras--;
-            }
+            jogador->nome[letras - 1] = '\0';
+            letras--;
         }
-        else if ((IsKeyPressed(KEY_ENTER) && letras > 0) || letras == 15)
+    }
+    else if ((IsKeyPressed(KEY_ENTER) && letras > 0) || letras == 15)
+    {
+        jogador->nome[letras] = '\0';
+        *estado = ESTADO_INICIAR;
+        printf("chegou aqui e strlen = %d", letras);
+    }
+    else
+    {
+        for (i = 33; i < 127 && letras < 15; i++)
         {
-            jogador->score = 0;
-            jogador->nome[letras] = '\0';
-            *nome = true;
-            *iniciar = true;
-        }
-        else
-        {
-            for (i = 33; i < 127 && letras < 15; i++)
+            if (IsKeyPressed(i))
             {
-                if (IsKeyPressed(i))
-                {
-                    jogador->nome[letras] = i;
-                    jogador->nome[letras + 1] = '\0';
-                    letras++;
-                }
+                jogador->nome[letras] = i;
+                jogador->nome[letras + 1] = '\0';
+                letras++;
             }
         }
     }
 }
-void salvarJogo(struct Jogador *jogador, struct Jogador *recorde, struct Horda *horda, bool *iniciar, FILE *arquivo)
+void verificarRecorde(struct Jogador *recorde, FILE *arquivo)
 {
     fseek(arquivo, 0, SEEK_SET);
     int i;
@@ -163,11 +178,13 @@ void salvarJogo(struct Jogador *jogador, struct Jogador *recorde, struct Horda *
             recorde->score = aux.score;
             strcpy(recorde->nome, aux.nome);
         }
+}
+void salvarJogo(struct Jogador *jogador, struct Horda *horda, FILE *arquivo)
+{
     if (jogador->score > 0)
         fprintf(arquivo, "user: %s | score: %d | onda: %d\n", jogador->nome, jogador->score, horda->onda);
-    *iniciar = false;
 }
-void zerarVariaveis(struct Personagem *ch, struct Jogador *jogador, struct Tiro *tiro, struct Horda *horda, struct Time *tempo)
+void zerarVariaveis(struct Personagem *ch, struct Jogador *jogador, struct Tiro *tiro, struct Horda *horda, struct Tempo *tempo)
 {
     int i;
     // JOGADOR
@@ -197,7 +214,7 @@ void zerarVariaveis(struct Personagem *ch, struct Jogador *jogador, struct Tiro 
     tempo->frame = 0;
     tempo->dano = 0;
 }
-void atualizarOnda(struct Horda *horda, struct Time *tempo)
+void atualizarOnda(struct Horda *horda, struct Tempo *tempo)
 {
     if (!horda->faltam_nascer && !horda->vivos)
     {
@@ -276,7 +293,7 @@ void atualizarJogador(struct Personagem *ch, float delta)
     if (ch[0].obj.posY > SCREEN_HEIGHT - ch[0].obj.raio)
         ch[0].obj.posY = SCREEN_HEIGHT - ch[0].obj.raio;
 }
-void nascerInimigos(struct Personagem *ch, struct Horda *horda, struct Time *tempo)
+void nascerInimigos(struct Personagem *ch, struct Horda *horda, struct Tempo *tempo)
 {
     int sort, i, j;
     tempo->frame += tempo->delta;
@@ -348,7 +365,7 @@ void nascerInimigos(struct Personagem *ch, struct Horda *horda, struct Time *tem
         }
     }
 }
-void colisaoInimigoJogador(struct Personagem *ch, struct Jogador *jogador, struct Jogador *recorde, struct Tiro *tiro, struct Horda *horda, struct Time *tempo)
+void colisaoInimigoJogador(struct Personagem *ch, struct Jogador *jogador, struct Jogador *recorde, struct Tiro *tiro, struct Horda *horda, struct Tempo *tempo)
 {
     float direcao;
     float distX, distY;
@@ -443,9 +460,8 @@ void colisaoInimigoInimigo(struct Personagem *ch)
     }
 }
 
-void aplicarDano(struct Personagem *ch, struct Time *tempo, bool *fimdejogo, struct Horda *horda)
+void aplicarDano(struct Personagem *ch, struct Tempo *tempo, EstadoJogo *estado, struct Horda *horda)
 {
-    *fimdejogo = false;
     if (horda->danototal > 0)
     {
         tempo->dano += tempo->delta;
@@ -457,7 +473,7 @@ void aplicarDano(struct Personagem *ch, struct Time *tempo, bool *fimdejogo, str
             if (ch[0].vida <= 0)
             {
                 ch[0].obj.active = false;
-                *fimdejogo = true;
+                *estado = ESTADO_FIM_DE_JOGO;
             }
         }
     }
@@ -516,8 +532,14 @@ void desenhaTelainicio(struct Jogador *jogador)
     DrawText(TextFormat("DIGITE SEU NOME: %s", jogador->nome), SCREEN_WIDTH / 2 - 200, SCREEN_HEIGHT / 2 - 20, 30, RED);
     EndDrawing();
 }
-
-void desenhaJogo(struct Jogador *jogador, struct Jogador *recorde, struct Personagem *ch, struct Tiro *tiro, struct Horda *horda, struct Time *tempo)
+void desenhaPausa(void)
+{
+    BeginDrawing();
+    ClearBackground(RAYWHITE);
+    DrawText(TextFormat("PAUSA"), SCREEN_WIDTH / 2 - 100, SCREEN_HEIGHT / 2 - 20, 60, YELLOW);
+    EndDrawing();
+}
+void desenhaJogo(struct Jogador *jogador, struct Jogador *recorde, struct Personagem *ch, struct Tiro *tiro, struct Horda *horda, struct Tempo *tempo)
 {
     int i;
 

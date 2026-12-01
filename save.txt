@@ -40,3 +40,5 @@ user: SADAS | score: 21 | onda: 0
 user: DSADSAL | score: 8 | onda: 1
 user: SDASA | score: 2 | onda: 1
 user: PEDROOO | score: 8 | onda: 2
+user:  | score: 256 | onda: 1073741928
+user:  | score: 256 | onda: 1073741928
