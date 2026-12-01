@@ -90,19 +90,19 @@ gcc hordas.c jogador.c inimigo.c render.c save.c -o hordas.exe -lraylib -lopengl
 Dependendo da instalação, pode ser necessário indicar os caminhos da raylib com -I (headers) e -L (bibliotecas).
 Controles
 
-    WASD / setas: mover
+WASD / setas: mover
 
-    Shift: correr
+Shift: correr
 
-    Botão esquerdo do mouse: atirar
+Botão esquerdo do mouse: atirar
 
-    P: pausar / continuar
+P: pausar / continuar
 
-    Espaço: reiniciar após o fim de jogo
+Espaço: reiniciar após o fim de jogo
 
 Status
 
-Em desenvolvimento.
+Em desenvolvimento
 Autor
 
 Pedro Lucas
