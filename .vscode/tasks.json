@@ -7,16 +7,15 @@
       "group": { "kind": "build", "isDefault": true },
       "windows": {
         "command": "gcc",
-        "args": ["hordas.c", "-o", "hordas.exe", "-g", "-Wall",
+        "args": ["hordas.c", "inimigo.c", "tiros.c", "jogador.c", "render.c", "save.c", "-o", "hordas.exe",
                  "-IC:/raylib/raylib/src", "-LC:/raylib/raylib/src",
                  "-lraylib", "-lopengl32", "-lgdi32", "-lwinmm"]
       },
       "linux": {
-  "command": "gcc",
-  "args": ["hordas.c", "-o", "hordas", "-g", "-Wall",
-           "-I${env:HOME}/raylib/src", "-L${env:HOME}/raylib/src",
-           "-lraylib", "-lGL", "-lm", "-lpthread", "-ldl", "-lrt", "-lX11"]
-},
+        "command": "gcc",
+        "args": ["hordas.c", "inimigo.c", "tiros.c", "jogador.c", "render.c", "save.c", "-o", "hordas",
+                 "-lraylib", "-lGL", "-lm", "-lpthread", "-ldl", "-lrt", "-lX11"]
+      },
       "problemMatcher": ["$gcc"]
     }
   ]
