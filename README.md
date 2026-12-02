@@ -26,7 +26,7 @@ O objetivo é desenvolver um jogo inspirado em títulos como Vampire Survivors, 
 - [x] Movimento limitado às bordas da janela
 - [x] Corrida (boost) segurando Shift
 - [x] Colisão com deslizamento: o jogador é empurrado para fora dos inimigos e pode contorná-los
-- [x] Evolução a cada 5 ondas: aumenta a vida máxima e o dano dos tiros
+- [x] Evolução a cada 3 ondas: aumenta a vida máxima e o dano dos tiros
 - [x] Cura ao derrotar inimigos (limitada à vida máxima)
 
 ### Inimigos
@@ -65,7 +65,7 @@ O objetivo é desenvolver um jogo inspirado em títulos como Vampire Survivors, 
 
 ### Estados do jogo
 - [x] Máquina de estados com `enum`: digitar nome, iniciar, jogando, pausa e fim de jogo
-- [x] Pausa com a tecla P, com o jogo visível ao fundo
+- [x] Pausa com a barra de espaço, com o jogo visível ao fundo
 - [x] Fim de jogo com o recorde em destaque e reinício com a barra de espaço
 
 ### Pontuação e progresso
@@ -137,7 +137,7 @@ O jogo carrega os sons da pasta `sons/` a partir da pasta onde é executado, ent
 - WASD / setas: mover
 - Shift: correr
 - Botão esquerdo do mouse: atirar (segure para tiro contínuo)
-- P: pausar / continuar
+- Espaço: pausar / continuar durante a partida
 - Espaço: reiniciar após o fim de jogo
 
 ## Créditos
