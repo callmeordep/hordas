@@ -27,10 +27,13 @@ O objetivo é desenvolver um jogo inspirado em títulos como Vampire Survivors, 
 - [x] Perseguição ao jogador
 - [x] Múltiplos inimigos em jogo
 - [x] Surgimento em bordas aleatórias da tela
-- [x] Cores aleatórias
 - [x] Colisão entre inimigos (não se empilham)
 - [x] Vida, dano e velocidade crescem por onda (velocidade com teto, para sempre ser possível fugir)
-- [ ] Tipos de inimigo com atributos diferentes
+- [x] Três tipos de inimigo, sorteados ao nascer (70% comum, 20% rápido, 10% tanque):
+  - Comum: atributos padrão da onda
+  - Rápido: mais veloz e menor
+  - Tanque: mais vida e maior
+- [x] Cor própria para cada tipo, para identificar o perigo de longe
 
 ### Ondas
 - [x] Cada onda tem uma quantidade de inimigos que cresce a cada onda
@@ -41,6 +44,7 @@ O objetivo é desenvolver um jogo inspirado em títulos como Vampire Survivors, 
 
 ### Disparos
 - [x] Disparo com o botão esquerdo do mouse na direção do cursor
+- [x] Tiro contínuo segurando o botão, com intervalo mínimo entre disparos (o primeiro sai no clique)
 - [x] Várias balas ativas ao mesmo tempo
 - [x] Balas desativadas ao sair da tela
 - [x] Colisão entre balas e inimigos
@@ -65,6 +69,12 @@ O objetivo é desenvolver um jogo inspirado em títulos como Vampire Survivors, 
 - [x] Recorde exibido com o nome de quem o fez
 - [x] HUD centralizado com nome e pontuação, e dica de controles no início
 
+### Áudio
+- [x] Música do menu e música da partida, trocadas automaticamente conforme o estado do jogo
+- [x] Músicas em loop contínuo, com volume ajustado para não cobrir os efeitos
+- [x] Música da partida pausa e retoma junto com o jogo, e recomeça a cada nova partida
+- [x] Efeitos sonoros: tiro, digitação do nome, pausa, dano no jogador e nos inimigos, morte de inimigo e derrota
+
 ### Técnico
 - [x] Movimento baseado em delta time (independente do FPS)
 - [x] Código organizado em funções por responsabilidade
@@ -75,7 +85,6 @@ O objetivo é desenvolver um jogo inspirado em títulos como Vampire Survivors, 
 
 ### Polimento (planejado)
 - [ ] Sprites no lugar dos círculos
-- [ ] Efeitos sonoros
 
 ## Estrutura do projeto
 
@@ -89,6 +98,7 @@ O objetivo é desenvolver um jogo inspirado em títulos como Vampire Survivors, 
 | `tiros.c` | criação e movimento dos tiros |
 | `render.c` | todas as funções de desenho |
 | `save.c` | recorde, gravação e reinício de variáveis |
+| `sons/` | músicas (`.ogg`) e efeitos sonoros (`.wav`) |
 
 ## Como executar
 
@@ -108,13 +118,22 @@ gcc hordas.c jogador.c inimigo.c tiros.c render.c save.c -o hordas.exe -lraylib 
 
 Dependendo da instalação, pode ser necessário indicar os caminhos da raylib com `-I` (headers) e `-L` (bibliotecas).
 
+O jogo carrega os sons da pasta `sons/` a partir da pasta onde é executado, então o executável precisa estar ao lado dela.
+
 ## Controles
 
 - WASD / setas: mover
 - Shift: correr
-- Botão esquerdo do mouse: atirar
+- Botão esquerdo do mouse: atirar (segure para tiro contínuo)
 - P: pausar / continuar
 - Espaço: reiniciar após o fim de jogo
+
+## Créditos
+
+Músicas fornecidas pela [NoCopyrightSounds](https://ncs.io):
+
+- Música da partida: JNATHYN – Dioma (Demo) [NCS Release] — https://ncs.io/DiomaDemo
+- Música do menu: Sam Day – 18:28 OUTBOUND [NCS Release] — https://ncs.io/1828OB
 
 ## Status
 

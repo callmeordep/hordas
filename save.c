@@ -51,4 +51,5 @@ void zerarVariaveis(struct Personagem *ch, struct Jogador *jogador, struct Tiro 
     tempo->onda = 0;
     tempo->frame = 0;
     tempo->dano = 0;
+    tempo->mouse = 0;
 }

@@ -2,8 +2,7 @@
 
 void digitarNome(struct Jogador *jogador, EstadoJogo *estado, struct Som som)
 {
-    int letras, i;
-    letras = strlen(jogador->nome);
+    int letras = strlen(jogador->nome);
     int c;
     if (IsKeyPressed(KEY_BACKSPACE))
     {
@@ -35,6 +34,7 @@ void digitarNome(struct Jogador *jogador, EstadoJogo *estado, struct Som som)
 void atualizarJogador(struct Personagem *ch, struct Tempo *tempo)
 {
     // ---- VARIAVEIS MAIN Personagem ----
+
     float direcao, sobreposicao, distX, distY;
     int i;
     ch[0].flash_dano = fmaxf(0, ch[0].flash_dano - tempo->delta);

@@ -23,8 +23,8 @@ typedef enum
 } TipoInimigo;
 struct Som
 {
-    Sound tiro, digitando, pausa, derrota, contagem;
-    Sound dano_inimigo, dano_jogador;
+    Sound tiro, digitando, pausa, derrota;
+    Sound dano_jogador, dano_inimigo;
     Sound morte_inimigo;
 };
 struct Musica
@@ -62,7 +62,7 @@ struct Tiro
 };
 struct Tempo
 {
-    float dano, onda, frame, delta;
+    float dano, onda, frame, delta, mouse;
 };
 void digitarNome(struct Jogador *jogador, EstadoJogo *estado, struct Som som);
 void verificarRecorde(struct Jogador *recorde, FILE *arquivo);
@@ -72,9 +72,9 @@ void atualizarJogador(struct Personagem *ch, struct Tempo *tempo);
 void nascerInimigos(struct Personagem *ch, struct Horda *horda, struct Tempo *tempo);
 void colisaoInimigoJogador(struct Personagem *ch, struct Jogador *jogador, struct Jogador *recorde, struct Tiro *tiro, struct Horda *horda, struct Tempo *tempo, struct Som som);
 void colisaoInimigoInimigo(struct Personagem *ch);
-void aplicarDano(struct Personagem *ch, struct Tempo *tempo, EstadoJogo *estado, struct Horda *horda);
-void atualizarTiro(struct Tiro *tiro, struct Personagem *ch, float delta, Sound som);
-void atualizarOnda(struct Horda *horda, struct Tempo *tempo, struct Personagem *ch, struct Som som);
+void aplicarDano(struct Personagem *ch, struct Tempo *tempo, EstadoJogo *estado, struct Horda *horda, struct Som som);
+void atualizarTiro(struct Tiro *tiro, struct Personagem *ch, Sound som, struct Tempo *tempo);
+void atualizarOnda(struct Horda *horda, struct Tempo *tempo, struct Personagem *ch);
 void desenhaTelainicio(struct Jogador *jogador);
 void desenhaJogo(struct Jogador *jogador, struct Jogador *recorde, struct Personagem *ch, struct Tiro *tiro, struct Horda *horda, struct Tempo *tempo);
 void desenhaPausa(void);

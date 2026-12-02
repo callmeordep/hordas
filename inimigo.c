@@ -1,6 +1,6 @@
 #include "hordas.h"
 
-void atualizarOnda(struct Horda *horda, struct Tempo *tempo, struct Personagem *ch, struct Som som)
+void atualizarOnda(struct Horda *horda, struct Tempo *tempo, struct Personagem *ch)
 {
     if (!horda->faltam_nascer && !horda->vivos)
     {
@@ -15,16 +15,21 @@ void atualizarOnda(struct Horda *horda, struct Tempo *tempo, struct Personagem *
             if (horda->speed > SPEED_LIMITE_ONDA)
                 horda->speed = SPEED_LIMITE_ONDA;
             tempo->onda = 0;
-            if (horda->onda % 5 == 0 && horda->onda != 0)
+            if (horda->onda % 3 == 0 && horda->onda != 0)
+
             {
                 ch[0].vida_max = VIDA_INICIAL_MAX_JOGADOR + horda->onda * MULTIPLICADOR_VIDA_JOGADOR;
                 ch[0].damage = DANO_JOGADOR + horda->onda * MULTIPLICADOR_DANO_JOGADOR;
             }
+            if (ch[0].vida + VIDA_INICIAL_MAX_JOGADOR * MULTIPLICADOR_CURA_JOGADOR > ch[0].vida_max)
+                ch[0].vida = ch[0].vida_max;
+            else
+                ch[0].vida += VIDA_INICIAL_MAX_JOGADOR * MULTIPLICADOR_CURA_JOGADOR;
         }
     }
 }
 
-void aplicarDano(struct Personagem *ch, struct Tempo *tempo, EstadoJogo *estado, struct Horda *horda)
+void aplicarDano(struct Personagem *ch, struct Tempo *tempo, EstadoJogo *estado, struct Horda *horda, struct Som som)
 {
     if (horda->danototal > 0)
     {
@@ -33,6 +38,7 @@ void aplicarDano(struct Personagem *ch, struct Tempo *tempo, EstadoJogo *estado,
         {
             ch[0].vida -= horda->danototal;
             ch[0].flash_dano = TEMPO_FLASH_DANO;
+            PlaySound(som.dano_jogador);
             tempo->dano = 0;
             if (ch[0].vida <= 0)
             {
@@ -128,6 +134,7 @@ void colisaoInimigoJogador(struct Personagem *ch, struct Jogador *jogador, struc
     float distX, distY;
     int i, j;
     bool morreu = false;
+    bool atingiu = false;
     horda->danototal = 0;
     for (i = 1; i < MAX_CHARS; i++)
     {
@@ -162,16 +169,13 @@ void colisaoInimigoJogador(struct Personagem *ch, struct Jogador *jogador, struc
                     tiro[j].obj.active = false;
                     ch[i].vida -= ch[0].damage;
                     ch[i].flash_dano = TEMPO_FLASH_DANO;
+                    atingiu = true;
                     if (ch[i].vida <= 0)
                     {
                         ch[i].obj.active = false;
                         morreu = true;
                         jogador->score++;
                         horda->vivos--;
-                        if (ch[0].vida + VIDA_INICIAL_MAX_JOGADOR * MULTIPLICADOR_CURA_JOGADOR > ch[0].vida_max)
-                            ch[0].vida = ch[0].vida_max;
-                        else
-                            ch[0].vida += VIDA_INICIAL_MAX_JOGADOR * MULTIPLICADOR_CURA_JOGADOR;
                         if (jogador->score > recorde->score)
                         {
                             recorde->score = jogador->score;
@@ -183,8 +187,10 @@ void colisaoInimigoJogador(struct Personagem *ch, struct Jogador *jogador, struc
             }
         }
     }
-    if(morreu)
+    if (morreu)
         PlaySound(som.morte_inimigo);
+    if (atingiu)
+        PlaySound(som.dano_inimigo);
 }
 void colisaoInimigoInimigo(struct Personagem *ch)
 {

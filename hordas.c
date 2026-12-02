@@ -27,12 +27,11 @@ int main(void)
     som.digitando = LoadSound("sons/digitando.wav");
     som.pausa = LoadSound("sons/pausa.wav");
     som.derrota = LoadSound("sons/derrota.wav");
-    som.contagem = LoadSound("sons/contagem.wav");
     som.dano_inimigo = LoadSound("sons/dano_inimigo.wav");
     som.dano_jogador = LoadSound("sons/dano_jogador.wav");
     som.morte_inimigo = LoadSound("sons/morte_inimigo.wav");
     msc.menu = LoadMusicStream("sons/musica_menu.ogg");
-    msc.jogando = LoadMusicStream("sons/musica_jogando.mp3");
+    msc.jogando = LoadMusicStream("sons/musica_jogando.ogg");
     while (!WindowShouldClose())
     {
 
@@ -42,18 +41,23 @@ int main(void)
             {
             case ESTADO_DIGITANDO_NOME:
                 PlayMusicStream(msc.menu);
+                SetMusicVolume(msc.menu, 0.4f);
                 break;
             case ESTADO_INICIAR:
                 StopMusicStream(msc.menu);
                 break;
             case ESTADO_JOGANDO:
                 PlayMusicStream(msc.jogando);
+                SetMusicVolume(msc.jogando, 1.0f);
                 break;
             case ESTADO_PAUSA:
                 PauseMusicStream(msc.jogando);
                 break;
-                case ESTADO_FIM_DE_JOGO:
+            case ESTADO_FIM_DE_JOGO:
                 StopMusicStream(msc.jogando);
+                PlaySound(som.derrota);
+                break;
+            default:
                 break;
             }
             estado_anterior = estado;
@@ -74,25 +78,23 @@ int main(void)
             break;
         case ESTADO_JOGANDO:
             tempo.delta = GetFrameTime();
-            if (IsKeyPressed(KEY_P))
+            if (IsKeyPressed(KEY_SPACE))
             {
                 PlaySound(som.pausa);
                 estado = ESTADO_PAUSA;
             }
             UpdateMusicStream(msc.jogando);
-            atualizarOnda(&horda, &tempo, ch, som);
+            atualizarOnda(&horda, &tempo, ch);
             atualizarJogador(ch, &tempo);
             nascerInimigos(ch, &horda, &tempo);
             colisaoInimigoJogador(ch, &jogador, &recorde, tiro, &horda, &tempo, som);
             colisaoInimigoInimigo(ch);
-            aplicarDano(ch, &tempo, &estado, &horda);
-            atualizarTiro(tiro, ch, tempo.delta, som.tiro);
+            aplicarDano(ch, &tempo, &estado, &horda, som);
+            atualizarTiro(tiro, ch, som.tiro, &tempo);
             desenhaJogo(&jogador, &recorde, ch, tiro, &horda, &tempo);
-            if (!ch[0].obj.active)
-                PlaySound(som.derrota);
             break;
         case ESTADO_PAUSA:
-            if (IsKeyPressed(KEY_P))
+            if (IsKeyPressed(KEY_SPACE))
                 estado = ESTADO_JOGANDO;
             desenhaJogo(&jogador, &recorde, ch, tiro, &horda, &tempo);
             desenhaPausa();
@@ -112,8 +114,10 @@ int main(void)
     }
     UnloadMusicStream(msc.jogando);
     UnloadMusicStream(msc.menu);
-    UnloadSound(som.contagem);
     UnloadSound(som.derrota);
+    UnloadSound(som.dano_inimigo);
+    UnloadSound(som.dano_jogador);
+    UnloadSound(som.morte_inimigo);
     UnloadSound(som.pausa);
     UnloadSound(som.digitando);
     UnloadSound(som.tiro);

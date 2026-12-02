@@ -40,7 +40,7 @@ void desenhaJogo(struct Jogador *jogador, struct Jogador *recorde, struct Person
     ////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     if (!horda->vivos && !horda->faltam_nascer)
     {
-        DrawRectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, Fade(DARKGRAY, 0.90f));
+        DrawRectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, Fade(BLACK, 0.85f));
         tam_fonte = 100;
         desenhaTextoCentralizado(TextFormat("%.0f", 3.0f - tempo->onda), tam_fonte, SCREEN_HEIGHT / 2 - tam_fonte / 2, WHITE, false, WHITE);
         tam_fonte = 80;
@@ -54,7 +54,7 @@ void desenhaJogo(struct Jogador *jogador, struct Jogador *recorde, struct Person
     if (jogador->score < 10)
     {
         tam_fonte = 20;
-        desenhaTextoCentralizado(TextFormat("MOVIMENTAR: WASD ou DIRECIONAIS | ATIRAR: LMB"), tam_fonte, SCREEN_HEIGHT - tam_fonte - 20, WHITE, true, Fade(DARKGRAY, 0.80f));
+        desenhaTextoCentralizado(TextFormat("MOVIMENTAR: WASD ou DIRECIONAIS | ATIRAR: LMB | CORRER: SHIFT"), tam_fonte, SCREEN_HEIGHT - tam_fonte - 40, WHITE, true, Fade(DARKGRAY, 0.80f));
     }
 }
 void desenhaFimdejogo(struct Jogador *jogador, struct Jogador *recorde, struct Horda *horda)
