@@ -1,6 +1,6 @@
 #include "hordas.h"
 
-void digitarNome(struct Jogador *jogador, EstadoJogo *estado)
+void digitarNome(struct Jogador *jogador, EstadoJogo *estado, struct Som som)
 {
     int letras, i;
     letras = strlen(jogador->nome);
@@ -11,6 +11,7 @@ void digitarNome(struct Jogador *jogador, EstadoJogo *estado)
         {
             jogador->nome[letras - 1] = '\0';
             letras--;
+            PlaySound(som.digitando);
         }
     }
     else if ((IsKeyPressed(KEY_ENTER) && letras > 0) || letras == 15)
@@ -26,6 +27,7 @@ void digitarNome(struct Jogador *jogador, EstadoJogo *estado)
             {
                 jogador->nome[letras] = c;
                 jogador->nome[letras + 1] = '\0';
+                PlaySound(som.digitando);
                 letras++;
             }
     }

@@ -1,10 +1,11 @@
 #include "hordas.h"
 
-void atualizarOnda(struct Horda *horda, struct Tempo *tempo, struct Personagem *ch)
+void atualizarOnda(struct Horda *horda, struct Tempo *tempo, struct Personagem *ch, struct Som som)
 {
     if (!horda->faltam_nascer && !horda->vivos)
     {
         tempo->onda += tempo->delta;
+        PlaySound(som.contagem);
         if (tempo->onda >= TEMPO_ESPERA_ONDA)
         {
             horda->onda++;
@@ -24,7 +25,7 @@ void atualizarOnda(struct Horda *horda, struct Tempo *tempo, struct Personagem *
     }
 }
 
-void aplicarDano(struct Personagem *ch, struct Tempo *tempo, EstadoJogo *estado, struct Horda *horda)
+void aplicarDano(struct Personagem *ch, struct Tempo *tempo, EstadoJogo *estado, struct Horda *horda, struct Som som)
 {
     if (horda->danototal > 0)
     {
@@ -123,7 +124,7 @@ void nascerInimigos(struct Personagem *ch, struct Horda *horda, struct Tempo *te
         }
     }
 }
-void colisaoInimigoJogador(struct Personagem *ch, struct Jogador *jogador, struct Jogador *recorde, struct Tiro *tiro, struct Horda *horda, struct Tempo *tempo)
+void colisaoInimigoJogador(struct Personagem *ch, struct Jogador *jogador, struct Jogador *recorde, struct Tiro *tiro, struct Horda *horda, struct Tempo *tempo, struct Som som)
 {
     float direcao;
     float distX, distY;

@@ -1,6 +1,6 @@
 #include "hordas.h"
 
-void atualizarTiro(struct Tiro *tiro, struct Personagem *ch, float delta)
+void atualizarTiro(struct Tiro *tiro, struct Personagem *ch, float delta, Sound som)
 {
     Vector2 mouse = GetMousePosition();
     int i;
@@ -18,6 +18,7 @@ void atualizarTiro(struct Tiro *tiro, struct Personagem *ch, float delta)
                 tiro[i].obj.raio = RAIO_TIRO;
                 tiro[i].posX_target = mouse.x - ch[0].obj.posX;
                 tiro[i].posY_target = mouse.y - ch[0].obj.posY;
+                PlaySound(som);
                 break;
             }
     }

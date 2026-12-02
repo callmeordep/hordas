@@ -7,6 +7,7 @@
 #include <string.h>
 typedef enum
 {
+    NULO,
     ESTADO_DIGITANDO_NOME,
     ESTADO_INICIAR,
     ESTADO_JOGANDO,
@@ -20,6 +21,14 @@ typedef enum
     INIMIGO_TANQUE
 
 } TipoInimigo;
+struct Som
+{
+    Sound tiro, acerto, dano_jogador, morte, digitando, pausa, derrota, contagem, dano_inimigo;
+};
+struct Musica
+{
+    Music menu, jogando, derrota;
+};
 struct Jogador
 {
     char nome[16];
@@ -53,16 +62,16 @@ struct Tempo
 {
     float dano, onda, frame, delta;
 };
-void digitarNome(struct Jogador *jogador, EstadoJogo *estado);
+void digitarNome(struct Jogador *jogador, EstadoJogo *estado, struct Som som);
 void verificarRecorde(struct Jogador *recorde, FILE *arquivo);
 void salvarJogo(struct Jogador *jogador, struct Horda *horda, FILE *arquivo);
 void zerarVariaveis(struct Personagem *ch, struct Jogador *jogador, struct Tiro *tiro, struct Horda *horda, struct Tempo *tempo);
 void atualizarJogador(struct Personagem *ch, struct Tempo *tempo);
 void nascerInimigos(struct Personagem *ch, struct Horda *horda, struct Tempo *tempo);
-void colisaoInimigoJogador(struct Personagem *ch, struct Jogador *jogador, struct Jogador *recorde, struct Tiro *tiro, struct Horda *horda, struct Tempo *tempo);
+void colisaoInimigoJogador(struct Personagem *ch, struct Jogador *jogador, struct Jogador *recorde, struct Tiro *tiro, struct Horda *horda, struct Tempo *tempo, struct Som som);
 void colisaoInimigoInimigo(struct Personagem *ch);
-void aplicarDano(struct Personagem *ch, struct Tempo *tempo, EstadoJogo *estado, struct Horda *horda);
-void atualizarTiro(struct Tiro *tiro, struct Personagem *ch, float delta);
+void aplicarDano(struct Personagem *ch, struct Tempo *tempo, EstadoJogo *estado, struct Horda *horda, struct Som som);
+void atualizarTiro(struct Tiro *tiro, struct Personagem *ch, float delta, Sound som);
 void atualizarOnda(struct Horda *horda, struct Tempo *tempo, struct Personagem *ch);
 void desenhaTelainicio(struct Jogador *jogador);
 void desenhaJogo(struct Jogador *jogador, struct Jogador *recorde, struct Personagem *ch, struct Tiro *tiro, struct Horda *horda, struct Tempo *tempo);
