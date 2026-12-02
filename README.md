@@ -2,6 +2,12 @@
 
 Jogo de sobrevivência em hordas com visão de cima (Top-Down), desenvolvido em **C** utilizando a biblioteca **raylib**.
 
+![Gameplay do HORDAS](imagens/gameplay.gif)
+
+## Download
+
+Baixe a versão mais recente para Windows na aba [Releases](https://github.com/callmeordep/hordas/releases): descompacte o `.zip` e abra o `hordas.exe`. Não é preciso instalar nada.
+
 ## Sobre o projeto
 
 O objetivo é desenvolver um jogo inspirado em títulos como Vampire Survivors, Crimsonland e Brotato, começando com mecânicas fundamentais e evoluindo gradualmente para um sistema completo de sobrevivência em hordas.
@@ -85,6 +91,12 @@ O objetivo é desenvolver um jogo inspirado em títulos como Vampire Survivors, 
 
 ### Polimento (planejado)
 - [ ] Sprites no lugar dos círculos
+
+## Capturas de tela
+
+| Partida | Fim de jogo |
+|---|---|
+| ![Partida em andamento](imagens/jogo.png) | ![Tela de fim de jogo](imagens/fim_de_jogo.png) |
 
 ## Estrutura do projeto
 
