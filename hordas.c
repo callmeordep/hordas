@@ -30,6 +30,7 @@ int main(void)
     som.contagem = LoadSound("sons/contagem.wav");
     som.dano_inimigo = LoadSound("sons/dano_inimigo.wav");
     som.dano_jogador = LoadSound("sons/dano_jogador.wav");
+    som.morte_inimigo = LoadSound("sons/morte_inimigo.wav");
     msc.menu = LoadMusicStream("sons/musica_menu.ogg");
     msc.jogando = LoadMusicStream("sons/musica_jogando.mp3");
     while (!WindowShouldClose())
@@ -42,12 +43,17 @@ int main(void)
             case ESTADO_DIGITANDO_NOME:
                 PlayMusicStream(msc.menu);
                 break;
-            case ESTADO_JOGANDO:
+            case ESTADO_INICIAR:
                 StopMusicStream(msc.menu);
+                break;
+            case ESTADO_JOGANDO:
                 PlayMusicStream(msc.jogando);
                 break;
             case ESTADO_PAUSA:
-                PauseMusicStream(msc.menu);
+                PauseMusicStream(msc.jogando);
+                break;
+                case ESTADO_FIM_DE_JOGO:
+                StopMusicStream(msc.jogando);
                 break;
             }
             estado_anterior = estado;
@@ -79,18 +85,16 @@ int main(void)
             nascerInimigos(ch, &horda, &tempo);
             colisaoInimigoJogador(ch, &jogador, &recorde, tiro, &horda, &tempo, som);
             colisaoInimigoInimigo(ch);
-            aplicarDano(ch, &tempo, &estado, &horda, som);
+            aplicarDano(ch, &tempo, &estado, &horda);
             atualizarTiro(tiro, ch, tempo.delta, som.tiro);
             desenhaJogo(&jogador, &recorde, ch, tiro, &horda, &tempo);
             if (!ch[0].obj.active)
                 PlaySound(som.derrota);
             break;
         case ESTADO_PAUSA:
-            PauseMusicStream(msc.jogando);
             if (IsKeyPressed(KEY_P))
                 estado = ESTADO_JOGANDO;
-            if (horda.vivos && horda.faltam_nascer)
-                desenhaJogo(&jogador, &recorde, ch, tiro, &horda, &tempo);
+            desenhaJogo(&jogador, &recorde, ch, tiro, &horda, &tempo);
             desenhaPausa();
             break;
         case ESTADO_FIM_DE_JOGO:

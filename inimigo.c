@@ -5,7 +5,6 @@ void atualizarOnda(struct Horda *horda, struct Tempo *tempo, struct Personagem *
     if (!horda->faltam_nascer && !horda->vivos)
     {
         tempo->onda += tempo->delta;
-        PlaySound(som.contagem);
         if (tempo->onda >= TEMPO_ESPERA_ONDA)
         {
             horda->onda++;
@@ -25,7 +24,7 @@ void atualizarOnda(struct Horda *horda, struct Tempo *tempo, struct Personagem *
     }
 }
 
-void aplicarDano(struct Personagem *ch, struct Tempo *tempo, EstadoJogo *estado, struct Horda *horda, struct Som som)
+void aplicarDano(struct Personagem *ch, struct Tempo *tempo, EstadoJogo *estado, struct Horda *horda)
 {
     if (horda->danototal > 0)
     {
@@ -49,7 +48,6 @@ void aplicarDano(struct Personagem *ch, struct Tempo *tempo, EstadoJogo *estado,
 void nascerInimigos(struct Personagem *ch, struct Horda *horda, struct Tempo *tempo)
 {
     int sort, i;
-    TipoInimigo tipo;
     tempo->frame += tempo->delta;
     if (horda->faltam_nascer > 0)
     {
@@ -129,6 +127,7 @@ void colisaoInimigoJogador(struct Personagem *ch, struct Jogador *jogador, struc
     float direcao;
     float distX, distY;
     int i, j;
+    bool morreu = false;
     horda->danototal = 0;
     for (i = 1; i < MAX_CHARS; i++)
     {
@@ -166,6 +165,7 @@ void colisaoInimigoJogador(struct Personagem *ch, struct Jogador *jogador, struc
                     if (ch[i].vida <= 0)
                     {
                         ch[i].obj.active = false;
+                        morreu = true;
                         jogador->score++;
                         horda->vivos--;
                         if (ch[0].vida + VIDA_INICIAL_MAX_JOGADOR * MULTIPLICADOR_CURA_JOGADOR > ch[0].vida_max)
@@ -183,6 +183,8 @@ void colisaoInimigoJogador(struct Personagem *ch, struct Jogador *jogador, struc
             }
         }
     }
+    if(morreu)
+        PlaySound(som.morte_inimigo);
 }
 void colisaoInimigoInimigo(struct Personagem *ch)
 {
